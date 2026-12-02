@@ -18,7 +18,7 @@ Each tool follows a two-phase architecture:
 
 | File | Purpose |
 |------|---------|
-| `Index.html` | Landing page with cards linking to all tools |
+| `index.html` | Landing page with cards linking to all tools |
 | `001` - Multiple Choice Maker | Teacher form → student multiple-choice quiz |
 | `002` - Binary Choices | Configurable binary choice game with image upload |
 | `003` - Word Guesser | Hangman-style word guessing game |
@@ -67,10 +67,13 @@ const data = [];
 
 ### 3. Template Download Pattern
 ```javascript
-const finalHTML = studentTemplate
-    .replace('//%%TITLE%%', `const gameTitle = "${title}";`)
-    .replace('//%%DATA%%', `const gameData = ${JSON.stringify(data)};`);
-
+// JSON embedded in an HTML script must also be escaped for the HTML parser.
+const safeJSON = value => JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+// Use a callback: replacement strings interpret $& and other dollar sequences.
+const finalHTML = studentTemplate.replace('//%%DATA%%', () => `const gameData = ${safeJSON(data)};`);
 const blob = new Blob([finalHTML], {type: 'text/html'});
 const a = document.createElement('a');
 a.href = URL.createObjectURL(blob);
@@ -102,10 +105,10 @@ All student games include:
 ## Common Gotchas
 
 1. **Image Upload**: Always use `FileReader` + `readAsDataURL()` for preview before generation
-2. **Data Serialization**: Use `JSON.stringify()` for embedding arrays/objects in template string
+2. **Data Serialization**: Escape `<` and Unicode line separators in JSON embedded inside HTML script elements; JSON.stringify alone is not HTML-safe
 3. **File Naming**: Replace spaces with underscores: `title.replace(/\s+/g, '_')`
 4. **Dynamic Row Numbering**: Call `renumber()` after deletion to maintain sequence
-5. **Template Escaping**: Use backticks and `${...}` syntax to avoid quote conflicts
+5. **Template Escaping**: Use context-specific escaping for HTML and script data; never interpolate untrusted content into innerHTML
 
 ## Adding a New Tool
 
@@ -113,13 +116,13 @@ All student games include:
 2. Copy teacher form structure from similar tool (e.g., 001 for multiple choice)
 3. Embed student game template as `const studentTemplate = \`...\``
 4. Implement `generate()` and data collection in teacher form
-5. Add card link to `Index.html` with matching numbering
+5. Add card link to `index.html` with matching numbering
 6. Test download + student game interactivity
 
 ## Tech Stack
 - **Framework**: None (vanilla HTML/CSS/JS)
 - **Deployment**: GitHub Pages (static files)
-- **Export Format**: Self-contained HTML (no external dependencies)
+- **Export Format**: Many generated games are self-contained HTML; other tools require remote libraries or APIs. See README.md.
 
 ## Watermark Convention
 Each tool includes a watermark (opacity: 0.3) visible only in game mode. Check the specific file for creator attribution (e.g., "cmarasigan" in tool 005).

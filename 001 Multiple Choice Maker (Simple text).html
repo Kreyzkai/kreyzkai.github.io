@@ -312,6 +312,28 @@
 let rowCount = 0;
 const container = document.getElementById('rowsContainer');
 
+// Serialize values for JavaScript embedded in HTML, not just JavaScript alone.
+function safeGameJSON(value) {
+    return JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+}
+
+// New exports carry a single JSON record. Read legacy exports without executing them.
+function readGameSetup(html, kind) {
+    const metadata = html.match(/^\s*\/\/ GAME_SETUP: (.+)$/m);
+    if (metadata) {
+        const setup = JSON.parse(metadata[1]);
+        if (setup.kind !== kind || typeof setup.title !== 'string' || !Array.isArray(setup.data)) throw new Error('This is not a compatible game.');
+        return setup;
+    }
+    const readLegacy = (name) => {
+        const match = html.match(new RegExp('^\\s*const ' + name + ' = (.+);\\s*$', 'm'));
+        if (!match) throw new Error('Game data not found.');
+        return JSON.parse(match[1]);
+    };
+    return {kind, title: readLegacy('gameTitle'), data: readLegacy('gameData')};
+}
+
+
 function addRow() {
     rowCount++;
     const div = document.createElement('div');
@@ -373,84 +395,49 @@ function uploadGame() {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = '.html';
-    
     input.onchange = (e) => {
         const file = e.target.files[0];
         if (!file) return;
-        
         const reader = new FileReader();
         reader.onload = (event) => {
             try {
-                const htmlContent = event.target.result;
-                
-                // Extract game data from the HTML file
-                const titleMatch = htmlContent.match(/const gameTitle = "([^"]*)";/);
-                const dataMatch = htmlContent.match(/const gameData = (\[[\s\S]*?\]);/);
-                
-                if (!dataMatch || !titleMatch) {
-                    alert('❌ No valid game data found in file!');
-                    return;
+                const setup = readGameSetup(event.target.result, 'multiple-choice');
+                if (typeof setup.title !== 'string' || !Array.isArray(setup.data) || !setup.data.length) throw new Error('Invalid game data.');
+                const allowedImage = /^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/=\s]+$/i;
+                // Validate the entire import before replacing the current editor contents.
+                for (const item of setup.data) {
+                    if (!item || typeof item.q !== 'string' || (item.h != null && typeof item.h !== 'string') ||
+                        !Array.isArray(item.choices) || item.choices.length > 4 || item.choices.some(c => typeof c !== 'string') ||
+                        (item.img != null && (typeof item.img !== 'string' || !allowedImage.test(item.img)))) {
+                        throw new Error('Invalid question or image data.');
+                    }
                 }
-                
-                const gameTitle = titleMatch[1];
-                const gameData = JSON.parse(dataMatch[1]);
-                
-                // Validate the data
-                if (!Array.isArray(gameData) || gameData.length === 0) {
-                    alert('❌ Invalid game file format!');
-                    return;
-                }
-                
-                // Load the data into the editor
-                document.getElementById('titleInput').value = gameTitle;
-                
-                // Clear existing rows
-                container.innerHTML = "";
+                document.getElementById('titleInput').value = setup.title;
+                container.innerHTML = '';
                 rowCount = 0;
-                
-                // Add rows with data
-                gameData.forEach((item) => {
-                    rowCount++;
-                    const div = document.createElement('div');
-                    div.className = 'row';
-                    div.innerHTML = `
-                        <div style="font-weight:bold; color:#999; font-size:12px; padding-top:8px;">${rowCount}</div>
-                        <textarea placeholder="Question (Use **bold**, *italic*, __underline__)" oninput="autoAdd(this)" rows="2"></textarea>
-                        <textarea placeholder="Hint (Optional)" rows="2"></textarea>
-                        <input type="text" placeholder="Correct Choice" value="${(item.choices[0] || '').replace(/"/g, '&quot;')}">
-                        <input type="text" placeholder="Choice 2" value="${(item.choices[1] || '').replace(/"/g, '&quot;')}">
-                        <input type="text" placeholder="Choice 3" value="${(item.choices[2] || '').replace(/"/g, '&quot;')}">
-                        <input type="text" placeholder="Choice 4" value="${(item.choices[3] || '').replace(/"/g, '&quot;')}">
-                        <div class="img-upload-cell">
-                            <input type="file" accept="image/*" onchange="previewImg(this)">
-                            <img class="img-preview" src="${item.img || ''}" style="display: ${item.img ? 'block' : 'none'}">
-                        </div>
-                        <button class="deleteBtn" onclick="this.parentElement.remove(); renumber();">✖</button>
-                    `;
-                    // Set textarea values after creation to preserve formatting
-                    const textareas = div.querySelectorAll('textarea');
-                    textareas[0].value = item.q || '';
+                setup.data.forEach(item => {
+                    addRow();
+                    const row = container.lastElementChild;
+                    const textareas = row.querySelectorAll('textarea');
+                    const inputs = row.querySelectorAll('input[type="text"]');
+                    textareas[0].value = item.q;
                     textareas[1].value = item.h || '';
-                    container.appendChild(div);
+                    inputs.forEach((input, i) => { input.value = item.choices[i] || ''; });
+                    if (item.img) {
+                        const img = row.querySelector('.img-preview');
+                        img.src = item.img;
+                        img.style.display = 'block';
+                    }
                 });
-                
-                // Add one more empty row for convenience
                 addRow();
-                
                 alert('✅ Game loaded successfully!');
             } catch (error) {
-                console.error('Error parsing game file:', error);
-                alert('❌ Error reading game file!');
+                alert('❌ Error loading game: ' + error.message);
             }
         };
-        
-        reader.onerror = () => {
-            alert('❌ Error reading file!');
-        };
-        
+        reader.onerror = () => alert('❌ Error reading file!');
         reader.readAsText(file);
     };
-    
     input.click();
 }
 
@@ -489,30 +476,32 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+function collectQuestions() {
+    const data = [];
+    for (const [i, row] of [...container.children].entries()) {
+        const textareas = row.querySelectorAll('textarea');
+        const inputs = row.querySelectorAll('input[type="text"]');
+        const question = textareas[0].value.trim();
+        if (!question) continue;
+        const choices = [...inputs].map(input => input.value.trim());
+        if (!choices[0]) throw new Error(`Question ${i + 1}: enter the correct choice.`);
+        const filled = choices.filter(Boolean);
+        if (filled.length < 2) throw new Error(`Question ${i + 1}: enter at least one other choice.`);
+        if (new Set(filled).size !== filled.length) throw new Error(`Question ${i + 1}: choices must be distinct.`);
+        const img = row.querySelector('.img-preview').src;
+        data.push({q: question, h: textareas[1].value.trim(), img: img.startsWith('data:') ? img : null, choices: filled});
+    }
+    if (!data.length) throw new Error('Add at least one question!');
+    return data;
+}
+
 function previewGame() {
     const title = document.getElementById('titleInput').value || "Multiple Choice Quiz";
     const enableNextGame = document.getElementById('enableNextGame').checked;
     const nextGameFile = document.getElementById('nextGameFile').files[0];
     const nextGameType = document.getElementById('nextGameType').value;
-    
-    const data = [];
-
-    [...container.children].forEach(row => {
-        const textareas = row.querySelectorAll('textarea');
-        const inputs = row.querySelectorAll('input[type="text"]');
-        const img = row.querySelector('.img-preview').src;
-        
-        if(textareas[0] && textareas[0].value.trim()) {
-            data.push({
-                q: textareas[0].value.trim(),
-                h: textareas[1] ? textareas[1].value.trim() : '',
-                img: img.startsWith('data') ? img : null,
-                choices: [inputs[0].value.trim(), inputs[1].value.trim(), inputs[2].value.trim(), inputs[3].value.trim()].filter(x => x !== "")
-            });
-        }
-    });
-
-    if(!data.length) return alert("Add at least one question!");
+    let data;
+    try { data = collectQuestions(); } catch (error) { alert(error.message); return; }
 
     // If Next Game is enabled, read the file first
     if (enableNextGame && nextGameFile && nextGameType) {
@@ -527,23 +516,19 @@ function previewGame() {
     }
 }
 
-function buildAndPreview(title, data, nextGameHTML, nextGameType) {
-    let finalHTML = studentTemplate
-        .replace('//%%TITLE%%', `const gameTitle = ${JSON.stringify(title)};`)
-        .replace('//%%DATA%%', `const gameData = ${JSON.stringify(data)};`);
-    
-    // Embed next game data if provided
-    if (nextGameHTML && nextGameType) {
-        const base64HTML = btoa(unescape(encodeURIComponent(nextGameHTML)));
-        const nextGameData = {
-            html: base64HTML,
-            type: nextGameType
-        };
-        finalHTML = finalHTML.replace('//%%NEXTGAME%%', `const nextGameData = ${JSON.stringify(nextGameData)};`);
-    } else {
-        finalHTML = finalHTML.replace('//%%NEXTGAME%%', `const nextGameData = null;`);
-    }
+function makeStudentHTML(title, data, nextGameHTML, nextGameType) {
+    const nextGameData = nextGameHTML && nextGameType
+        ? {html: btoa(unescape(encodeURIComponent(nextGameHTML))), type: nextGameType} : null;
+    const substitutions = {
+        '//%%TITLE%%': `const gameTitle = ${safeGameJSON(title)};`,
+        '//%%DATA%%': `const gameData = ${safeGameJSON(data)};`,
+        '//%%NEXTGAME%%': `const nextGameData = ${safeGameJSON(nextGameData)};\n// GAME_SETUP: ${safeGameJSON({kind: 'multiple-choice', title, data})}`
+    };
+    return studentTemplate.replace(/\/\/%%(?:TITLE|DATA|NEXTGAME)%%/g, marker => substitutions[marker]);
+}
 
+function buildAndPreview(title, data, nextGameHTML, nextGameType) {
+    const finalHTML = makeStudentHTML(title, data, nextGameHTML, nextGameType);
     const blob = new Blob([finalHTML], {type: 'text/html'});
     const url = URL.createObjectURL(blob);
     window.open(url, '_blank');
@@ -554,25 +539,8 @@ function generate() {
     const enableNextGame = document.getElementById('enableNextGame').checked;
     const nextGameFile = document.getElementById('nextGameFile').files[0];
     const nextGameType = document.getElementById('nextGameType').value;
-    
-    const data = [];
-
-    [...container.children].forEach(row => {
-        const textareas = row.querySelectorAll('textarea');
-        const inputs = row.querySelectorAll('input[type="text"]');
-        const img = row.querySelector('.img-preview').src;
-        
-        if(textareas[0] && textareas[0].value.trim()) {
-            data.push({
-                q: textareas[0].value.trim(),
-                h: textareas[1] ? textareas[1].value.trim() : '',
-                img: img.startsWith('data') ? img : null,
-                choices: [inputs[0].value.trim(), inputs[1].value.trim(), inputs[2].value.trim(), inputs[3].value.trim()].filter(x => x !== "")
-            });
-        }
-    });
-
-    if(!data.length) return alert("Add at least one question!");
+    let data;
+    try { data = collectQuestions(); } catch (error) { alert(error.message); return; }
 
     // If Next Game is enabled, read the file first
     if (enableNextGame && nextGameFile && nextGameType) {
@@ -588,21 +556,7 @@ function generate() {
 }
 
 function buildAndDownload(title, data, nextGameHTML, nextGameType) {
-    let finalHTML = studentTemplate
-        .replace('//%%TITLE%%', `const gameTitle = ${JSON.stringify(title)};`)
-        .replace('//%%DATA%%', `const gameData = ${JSON.stringify(data)};`);
-    
-    // Embed next game data if provided
-    if (nextGameHTML && nextGameType) {
-        const base64HTML = btoa(unescape(encodeURIComponent(nextGameHTML)));
-        const nextGameData = {
-            html: base64HTML,
-            type: nextGameType
-        };
-        finalHTML = finalHTML.replace('//%%NEXTGAME%%', `const nextGameData = ${JSON.stringify(nextGameData)};`);
-    } else {
-        finalHTML = finalHTML.replace('//%%NEXTGAME%%', `const nextGameData = null;`);
-    }
+    const finalHTML = makeStudentHTML(title, data, nextGameHTML, nextGameType);
 
     const blob = new Blob([finalHTML], {type: 'text/html'});
     const a = document.createElement('a');

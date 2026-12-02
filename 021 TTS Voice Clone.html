@@ -115,7 +115,7 @@
   </div>
   <div class="tip" style="margin-top:14px">
     Get a <strong>free</strong> API key at <a href="https://fish.audio/app/api-keys/" target="_blank">fish.audio → API Keys</a>.
-    Free tier includes voice cloning &amp; TTS — no subscription needed.
+    Requests send your API key, voice samples and text directly to Fish Audio. Only clone voices with the speaker’s permission. An internet connection is required; direct browser access depends on Fish Audio’s CORS policy. If blocked, use a trusted service instead of a public proxy.
 
   </div>
   <div id="keyStatus" class="status-bar" style="margin-top:12px;display:none"></div>
@@ -254,7 +254,8 @@
 <script>
 
 
-const API = 'https://corsproxy.io/?url=https://api.fish.audio';
+// Send credentials and content only to Fish Audio, never through a public CORS proxy.
+const API = 'https://api.fish.audio';
 
 // ── Training Script ────────────────────────────────────────────────────────────
 const PASSAGES = [
@@ -294,7 +295,18 @@ function renderScriptDots() {
 }
 
 // ── State ──────────────────────────────────────────────────────────────────────
-let apiKey='', keyVerified=false;
+let apiKey='', keyVerified=false, verificationVersion=0;
+function resetVerification() {
+  verificationVersion++; keyVerified=false; apiKey='';
+  selectedVoiceId=null; selectedVoiceName=null;
+  document.getElementById('speakBtn').disabled=true;
+  document.getElementById('cloneBtn').disabled=true;
+  document.getElementById('keyBtnText').textContent='Verify Key';
+  document.getElementById('voiceList').textContent='Verify your API key to load voices.';
+  document.getElementById('activeVoiceDisplay').textContent='No voice selected';
+  document.getElementById('keyStatus').style.display='none';
+}
+document.getElementById('apiKey').addEventListener('input', resetVerification);
 let mediaRecorder=null, audioChunks=[], recordingStart=null;
 let timerInterval=null, animFrame=null, analyser=null, audioCtx=null;
 let samples=[], selectedVoiceId=null, selectedVoiceName=null, lastAudioBlob=null;
@@ -381,36 +393,35 @@ function formatDur(s) { const m=Math.floor(s/60); return m>0?`${m}m ${Math.floor
 
 // ── API Key ────────────────────────────────────────────────────────────────────
 async function verifyKey() {
-  apiKey=document.getElementById('apiKey').value.trim();
-  if (!apiKey) { showStatus('keyStatus','err','Please enter your API key'); return; }
+  resetVerification();
+  const version=verificationVersion;
+  const key=document.getElementById('apiKey').value.trim();
+  if (!key) { showStatus('keyStatus','err','Please enter your API key'); return; }
   showStatus('keyStatus','loading','Verifying key…');
   document.getElementById('keyBtnText').textContent='Verifying…';
   try {
-    const res=await fetch(API+'/wallet/self/api-credit',{headers:{'Authorization':'Bearer '+apiKey}});
-    if (res.ok) {
-      const data=await res.json();
-      const credits=data.credit??data.balance??'?';
-      showStatus('keyStatus','ok',`Connected · ${credits} credits remaining`);
-      keyVerified=true; document.getElementById('keyBtnText').textContent='✓ Verified';
-      updateCloneBtn(); loadVoices();
-    } else if (res.status===401) {
-      showStatus('keyStatus','err','Invalid API key — check fish.audio/app/api-keys');
-      document.getElementById('keyBtnText').textContent='Verify Key';
-    } else {
-      keyVerified=true; showStatus('keyStatus','ok','Key accepted');
-      document.getElementById('keyBtnText').textContent='✓ Verified';
-      updateCloneBtn(); loadVoices();
-    }
+    const res=await fetch(API+'/wallet/self/api-credit',{headers:{'Authorization':'Bearer '+key}});
+    if (version!==verificationVersion) return;
+    if (!res.ok) throw new Error(res.status===401 ? 'Invalid API key' : `Verification failed (HTTP ${res.status})`);
+    const data=await res.json();
+    if (version!==verificationVersion) return;
+    apiKey=key; keyVerified=true;
+    const credits=data.credit??data.balance??'?';
+    showStatus('keyStatus','ok',`Connected · ${credits} credits remaining`);
+    document.getElementById('keyBtnText').textContent='✓ Verified';
+    updateCloneBtn(); loadVoices();
   } catch(e) {
-    const msg = e.message.includes('fetch') ?
-      'Request failed — check your API key and internet connection' : e.message;
-    showStatus('keyStatus','err', msg);
+    if (version!==verificationVersion) return;
+    const msg=e instanceof TypeError ? 'Connection failed. Check your internet connection; Fish Audio may not allow direct browser requests (CORS).' : e.message;
+    showStatus('keyStatus','err',msg);
     document.getElementById('keyBtnText').textContent='Verify Key';
   }
 }
 
 // ── Clone Voice ────────────────────────────────────────────────────────────────
 async function cloneVoice() {
+  if (!keyVerified) { showStatus('cloneStatus','err','Verify your API key first'); return; }
+  const version=verificationVersion;
   const name=document.getElementById('voiceName').value.trim()||'My Cloned Voice';
   if (samples.length===0) { showStatus('cloneStatus','err','Add at least one audio sample'); return; }
   showStatus('cloneStatus','loading','Uploading samples and creating voice model…');
@@ -426,6 +437,7 @@ async function cloneVoice() {
     });
     const res=await fetch(API+'/model',{method:'POST',headers:{'Authorization':'Bearer '+apiKey},body:form});
     const data=await res.json();
+    if (version!==verificationVersion) return;
     if (res.ok&&(data._id||data.id)) {
       const id=data._id||data.id;
       selectVoice(id,name); loadVoices();
@@ -436,18 +448,20 @@ async function cloneVoice() {
     showStatus('cloneStatus','err','Clone failed: '+msg);
   } finally {
     document.getElementById('cloneBtnText').textContent='Clone Voice';
-    document.getElementById('cloneBtn').disabled=false;
+    updateCloneBtn();
   }
 }
 
 // ── Voice Library ──────────────────────────────────────────────────────────────
 async function loadVoices() {
   if (!keyVerified) return;
+  const version=verificationVersion;
   const el=document.getElementById('voiceList');
   el.innerHTML='<div style="font-size:.76rem;color:var(--muted)">Loading…</div>';
   try {
     const res=await fetch(API+'/model?self=true&page_size=50',{headers:{'Authorization':'Bearer '+apiKey}});
     const data=await res.json();
+    if (version!==verificationVersion) return;
     if (!res.ok) throw new Error(data.message||'Failed');
     const voices=data.items||[];
     if (voices.length===0) { el.innerHTML='<div style="font-size:.76rem;color:var(--muted)">No voices yet — clone one first!</div>'; return; }
@@ -458,19 +472,20 @@ async function loadVoices() {
       card.className='voice-card'+(id===selectedVoiceId?' selected':'');
       card.id='vcard-'+id;
       const initials=(v.title||'V').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
-      card.innerHTML=`<div class="voice-avatar">${initials}</div>
+      card.innerHTML=`<div class="voice-avatar">${escHtml(initials)}</div>
         <div class="voice-info"><div class="name">${escHtml(v.title||'Untitled')}</div>
-        <div class="meta">ID: ${id.slice(0,12)}…</div></div>
+        <div class="meta">ID: ${escHtml(String(id).slice(0,12))}…</div></div>
         ${id===selectedVoiceId?'<span class="vc-tick" style="color:var(--accent);font-size:.72rem">✓ selected</span>':''}`;
       card.onclick=()=>selectVoice(id,v.title||'My Voice');
       el.appendChild(card);
     });
-  } catch(e) { el.innerHTML=`<div style="font-size:.76rem;color:var(--danger)">Error: ${escHtml(e.message)}</div>`; }
+  } catch(e) { if (version===verificationVersion) el.innerHTML=`<div style="font-size:.76rem;color:var(--danger)">Error: ${escHtml(e.message)}</div>`; }
 }
 function selectVoice(id,name) {
+  if (!keyVerified) return;
   selectedVoiceId=id; selectedVoiceName=name;
   document.getElementById('activeVoiceDisplay').innerHTML=
-    `<span style="color:var(--text)">${escHtml(name)}</span> <span style="color:var(--muted);font-size:.72rem">(${id})</span>`;
+    `<span style="color:var(--text)">${escHtml(name)}</span> <span style="color:var(--muted);font-size:.72rem">(${escHtml(String(id))})</span>`;
   document.getElementById('speakBtn').disabled=false;
   document.querySelectorAll('.voice-card').forEach(el=>{
     el.classList.remove('selected'); el.querySelector('.vc-tick')?.remove();
@@ -491,6 +506,8 @@ function updateCharCount() {
   el.textContent=`${v} / 5000`; el.className='char-count'+(v>4500?' warn':'');
 }
 async function generateSpeech() {
+  if (!keyVerified) { showStatus('ttsStatus','err','Verify your API key first'); return; }
+  const version=verificationVersion;
   const text=document.getElementById('ttsText').value.trim();
   if (!text) { showStatus('ttsStatus','err','Please enter some text'); return; }
   if (!selectedVoiceId) { showStatus('ttsStatus','err','Select a voice first'); return; }
@@ -509,7 +526,9 @@ async function generateSpeech() {
       body:JSON.stringify({text,reference_id:selectedVoiceId,format,prosody:{speed,volume},latency:'normal'})
     });
     if (!res.ok) { const e=await res.json().catch(()=>({})); throw new Error(e.message||e.detail||`HTTP ${res.status}`); }
-    const blob=await res.blob(); lastAudioBlob=blob;
+    const blob=await res.blob();
+    if (version!==verificationVersion) return;
+    lastAudioBlob=blob;
     document.getElementById('audioPlayer').src=URL.createObjectURL(blob);
     document.getElementById('audioOutput').style.display='';
     showStatus('ttsStatus','ok',`✓ Generated · ${(blob.size/1024).toFixed(1)} KB`);
@@ -518,7 +537,7 @@ async function generateSpeech() {
     showStatus('ttsStatus','err','Generation failed: '+msg);
   } finally {
     document.getElementById('speakBtnText').textContent='Generate Speech';
-    document.getElementById('speakBtn').disabled=false;
+    document.getElementById('speakBtn').disabled=!keyVerified || !selectedVoiceId;
   }
 }
 function downloadAudio() {
