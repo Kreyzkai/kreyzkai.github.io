@@ -1,4 +1,4 @@
-name: Jekyll site CI
+name: Site checks
 
 on:
   push:
@@ -7,14 +7,28 @@ on:
     branches: [ "main" ]
 
 jobs:
-  build:
-
+  test:
     runs-on: ubuntu-latest
-
     steps:
-    - uses: actions/checkout@v4
-    - name: Build the site in the jekyll/builder container
-      run: |
-        docker run \
-        -v ${{ github.workspace }}:/srv/jekyll -v ${{ github.workspace }}/_site:/srv/jekyll/_site \
-        jekyll/builder:latest /bin/bash -c "chmod -R 777 /srv/jekyll && jekyll build --future"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the site in the Jekyll container
+        run: |
+          docker run \
+            -v "${{ github.workspace }}:/srv/jekyll" \
+            jekyll/builder:latest jekyll build --future
+      - name: Check excluded files are not published
+        run: |
+          test ! -e _site/repository.bundle
+          test ! -e _site/kreyzkai-github-io-files.zip

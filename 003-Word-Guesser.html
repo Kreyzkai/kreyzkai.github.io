@@ -202,6 +202,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <script>
 const container = document.getElementById('rowsContainer');
+
+// Serialize values for JavaScript embedded in HTML, not just JavaScript alone.
+function safeGameJSON(value) {
+    return JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+}
+
+// New exports carry a single JSON record. Read legacy exports without executing them.
+function readGameSetup(html, kind) {
+    const metadata = html.match(/^\s*\/\/ GAME_SETUP: (.+)$/m);
+    if (metadata) {
+        const setup = JSON.parse(metadata[1]);
+        if (setup.kind !== kind || typeof setup.title !== 'string' || !Array.isArray(setup.data)) throw new Error('This is not a compatible game.');
+        return setup;
+    }
+    const readLegacy = (name) => {
+        const match = html.match(new RegExp('^\\s*const ' + name + ' = (.+);\\s*$', 'm'));
+        if (!match) throw new Error('Game data not found.');
+        return JSON.parse(match[1]);
+    };
+    return {kind, title: readLegacy('gameTitle'), data: readLegacy('gameData')};
+}
+
+function escapeGameHTML(value) {
+    return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
 let rowCount = 1;
 
 function addRow() {
@@ -268,30 +294,24 @@ function uploadGame() {
             try {
                 const htmlContent = event.target.result;
                 
-                // Extract title, lives, and game data
-                const titleMatch = htmlContent.match(/const gameTitle = "([^"]*)";/);
-                const livesMatch = htmlContent.match(/const maxLives = (\d+);/);
-                const dataMatch = htmlContent.match(/const gameData = (\[[\s\S]*?\]);/);
-                
-                if (!dataMatch) {
-                    alert('❌ No valid game data found in file!');
-                    return;
+                const setup = readGameSetup(htmlContent, 'word-guesser');
+                const gameData = setup.data;
+                if (typeof setup.title !== 'string' || !Array.isArray(gameData) || !gameData.length ||
+                    gameData.some(item => !item || typeof item.w !== 'string' ||
+                        (item.en != null && typeof item.en !== 'string') || (item.jp != null && typeof item.jp !== 'string'))) {
+                    throw new Error('Invalid game data.');
                 }
-                
-                const gameData = JSON.parse(dataMatch[1]);
-                
-                // Load settings
-                if (titleMatch) document.getElementById('titleInput').value = titleMatch[1];
-                if (livesMatch) document.getElementById('livesInput').value = livesMatch[1];
-                
-                // Load cap mode
-                const capModeMatch = htmlContent.match(/const capMode = "([^"]*)";/);
-                const capMode = (capModeMatch && capModeMatch[1]) ? capModeMatch[1] : 'uppercase';
+                // Legacy exports store settings in separate constants.
+                const livesMatch = htmlContent.match(/^\s*const maxLives = (\d+);\s*$/m);
+                const capModeMatch = htmlContent.match(/^\s*const capMode = "([^"]*)";\s*$/m);
+                const lives = setup.lives ?? (livesMatch ? Number(livesMatch[1]) : 6);
+                const capMode = setup.capMode ?? (capModeMatch ? capModeMatch[1] : 'uppercase');
+                if (!Number.isInteger(lives) || lives < 1 || lives > 10 || !['uppercase', 'lowercase', 'proper'].includes(capMode)) throw new Error('Invalid game settings.');
+                document.getElementById('titleInput').value = setup.title;
+                document.getElementById('livesInput').value = lives;
                 document.getElementById('capModeInput').value = capMode;
-                document.querySelectorAll('.cap-btn').forEach(b => {
-                    b.classList.toggle('active', b.dataset.value === capMode);
-                });
-                
+                document.querySelectorAll('.cap-btn').forEach(b => b.classList.toggle('active', b.dataset.value === capMode));
+
                 // Clear existing rows
                 container.innerHTML = "";
                 rowCount = 1;
@@ -352,7 +372,8 @@ function previewGame() {
     const lives = parseInt(document.getElementById('livesInput').value);
     const capMode = document.getElementById('capModeInput').value;
     const data = extractGameData();
-    
+
+    if (!Number.isInteger(lives) || lives < 1 || lives > 10) return alert("Choose a number of lives from 1 to 10.");
     if(!data.length) return alert("Add some words first!");
 
     const enableNextGame = document.getElementById('enableNextGame').checked;
@@ -372,16 +393,9 @@ function previewGame() {
 }
 
 function buildAndPreview(title, lives, capMode, data, nextGameHTML, nextGameType) {
-    let finalHTML = buildStudentTemplate(title, lives, capMode, data);
-    
-    if (nextGameHTML && nextGameType) {
-        const base64HTML = btoa(unescape(encodeURIComponent(nextGameHTML)));
-        const nextGameData = { html: base64HTML, type: nextGameType };
-        finalHTML = finalHTML.replace('//%%NEXTGAME%%', `const nextGameData = ${JSON.stringify(nextGameData)};`);
-    } else {
-        finalHTML = finalHTML.replace('//%%NEXTGAME%%', `const nextGameData = null;`);
-    }
-    
+    const nextGameData = nextGameHTML && nextGameType ? {html: btoa(unescape(encodeURIComponent(nextGameHTML))), type: nextGameType} : null;
+    const finalHTML = buildStudentTemplate(title, lives, capMode, data, nextGameData);
+
     const blob = new Blob([finalHTML], {type: 'text/html'});
     const url = URL.createObjectURL(blob);
     window.open(url, '_blank');
@@ -392,7 +406,8 @@ function generate() {
     const lives = parseInt(document.getElementById('livesInput').value);
     const capMode = document.getElementById('capModeInput').value;
     const data = extractGameData();
-    
+
+    if (!Number.isInteger(lives) || lives < 1 || lives > 10) return alert("Choose a number of lives from 1 to 10.");
     if(!data.length) return alert("Add some words first!");
 
     const enableNextGame = document.getElementById('enableNextGame').checked;
@@ -412,15 +427,8 @@ function generate() {
 }
 
 function buildAndDownload(title, lives, capMode, data, nextGameHTML, nextGameType) {
-    let finalHTML = buildStudentTemplate(title, lives, capMode, data);
-    
-    if (nextGameHTML && nextGameType) {
-        const base64HTML = btoa(unescape(encodeURIComponent(nextGameHTML)));
-        const nextGameData = { html: base64HTML, type: nextGameType };
-        finalHTML = finalHTML.replace('//%%NEXTGAME%%', `const nextGameData = ${JSON.stringify(nextGameData)};`);
-    } else {
-        finalHTML = finalHTML.replace('//%%NEXTGAME%%', `const nextGameData = null;`);
-    }
+    const nextGameData = nextGameHTML && nextGameType ? {html: btoa(unescape(encodeURIComponent(nextGameHTML))), type: nextGameType} : null;
+    const finalHTML = buildStudentTemplate(title, lives, capMode, data, nextGameData);
 
     const blob = new Blob([finalHTML], {type: 'text/html'});
     const a = document.createElement('a');
@@ -429,13 +437,13 @@ function buildAndDownload(title, lives, capMode, data, nextGameHTML, nextGameTyp
     a.click();
 }
 
-function buildStudentTemplate(title, lives, capMode, data) {
+function buildStudentTemplate(title, lives, capMode, data, nextGameData = null) {
 return `
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
-<title>${title}</title>
+<title>${escapeGameHTML(title)}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
 /* Scale adjustments */
@@ -515,6 +523,7 @@ h1 {
 }
 
 #wordDisplay {
+    white-space: pre-wrap;
     font-size: 1.8em;
     font-weight: bold;
     letter-spacing: 8px;
@@ -671,7 +680,7 @@ h1 {
 </style>
 </head>
 <body class="scale-1">
-<h1>${title}</h1>
+<h1>${escapeGameHTML(title)}</h1>
 
 <div id="gameArea">
     <div class="lang-selector">
@@ -704,11 +713,12 @@ h1 {
 <div id="watermark">cmarasigan</div>
 
 <script>
-const gameTitle = "${title}";
-const maxLives = ${lives};
-const capMode = "${capMode}";
-const gameData = ${JSON.stringify(data)};
-//%%NEXTGAME%%
+const gameTitle = ${safeGameJSON(title)};
+const maxLives = ${safeGameJSON(lives)};
+const capMode = ${safeGameJSON(capMode)};
+const gameData = ${safeGameJSON(data)};
+const nextGameData = ${safeGameJSON(nextGameData)};
+// GAME_SETUP: ${safeGameJSON({kind: 'word-guesser', title, lives, capMode, data})}
 
 let index = 0, scale = 0, lives, currentWord, currentWordDisplay, guessedLetters, currentLang = 'en';
 const scales = ["scale-1", "scale-2", "scale-3", "scale-4", "scale-5"];
@@ -754,12 +764,13 @@ function loadWord() {
     updateClue();
     renderKeyboard();
     updateDisplay();
+    if (!/[A-Z0-9]/.test(currentWord)) checkWin();
 }
 
 function renderKeyboard() {
     const kb = document.getElementById('keyboard');
     kb.innerHTML = '';
-    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('');
     letters.forEach(l => {
         const btn = document.createElement('button');
         btn.className = 'key-btn';
@@ -776,14 +787,14 @@ function updateDisplay() {
     for(let i = 0; i < currentWord.length; i++) {
         const c = currentWord[i];      // uppercase — used for logic
         const dc = currentWordDisplay[i]; // display version
-        if(c === ' ') display += ' &nbsp; ';
+        if(c === ' ') display += '   ';
         else if(/[A-Z0-9]/.test(c)) {
             display += guessedLetters.has(c) ? dc + ' ' : '_ ';
         } else {
             display += dc + ' ';
         }
     }
-    document.getElementById('wordDisplay').innerHTML = display;
+    document.getElementById('wordDisplay').textContent = display;
 }
 
 function guess(letter, btn) {

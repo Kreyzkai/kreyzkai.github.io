@@ -1,0 +1,9 @@
+# Keep historical repository data and development-only files out of the Jekyll site.
+exclude:
+  - repository.bundle
+  - kreyzkai-github-io-files.zip
+  - node_modules
+  - package.json
+  - package-lock.json
+  - tests
+  - README.md
