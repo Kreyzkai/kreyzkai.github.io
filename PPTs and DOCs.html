@@ -89,6 +89,10 @@
     .title { font-size: 1.1rem; font-weight: 600; line-height: 1.4; }
     .meta { font-size: 0.75rem; color: #667; margin-top: 8px; line-height: 1.5; }
 
+    .tile.static { cursor: default; }
+    .card.empty { opacity: 0.65; border-style: dashed; border-color: #cfdcec; }
+    .card.empty .meta { font-style: italic; color: #889; }
+
     /* ---------- lesson list ---------- */
     .folder-btn {
         display: block;
@@ -276,6 +280,13 @@ const PROGRAMS = [
         ]
     },
     {
+        id: 'basic-english',
+        num: '05',
+        name: 'Basic English',
+        blurb: 'No files yet &middot; coming soon',
+        empty: true
+    },
+    {
         id: 'lets-write',
         num: '04',
         name: "Let's Write &amp; Learn",
@@ -310,14 +321,19 @@ function renderHome() {
                '<div class="grid">';
 
     PROGRAMS.forEach(function (p) {
-        const href = p.external ? p.external : '#/' + p.id;
-        html += '<a class="tile" href="' + href + '">' +
-                    '<div class="card">' +
-                        '<div class="number">' + p.num + '</div>' +
-                        '<div class="title">' + p.name + '</div>' +
-                        '<div class="meta">' + p.blurb + '</div>' +
-                    '</div>' +
-                '</a>';
+        const inner =
+            '<div class="card' + (p.empty ? ' empty' : '') + '">' +
+                '<div class="number">' + p.num + '</div>' +
+                '<div class="title">' + p.name + '</div>' +
+                '<div class="meta">' + p.blurb + '</div>' +
+            '</div>';
+
+        if (p.empty) {
+            html += '<div class="tile static" title="Not available yet">' + inner + '</div>';
+        } else {
+            const href = p.external ? p.external : '#/' + p.id;
+            html += '<a class="tile" href="' + href + '">' + inner + '</a>';
+        }
     });
 
     html += '</div>' +
