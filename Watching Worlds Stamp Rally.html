@@ -1,0 +1,2270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Stamp Rally Passport — Watching Worlds</title>
+<style>
+  :root {
+    --navy: #14243b;
+    --navy-light: #1e3554;
+    --gold: #d4a64a;
+    --gold-bright: #f2cf7e;
+    --paper: #f6eedc;
+    --paper-dark: #e6d7b9;
+    --ocean-1: #bfd6e0;
+    --ocean-2: #9dbcc9;
+    --land: #eadfc5;
+    --land-stroke: #9b8763;
+    --ink: #222629;
+    --muted: #5a6065;
+    --crimson: #b83232;
+    --emerald: #1f7a4c;
+    --emerald-bg: #e3f5ec;
+    --bad-bg: #fdeaea;
+    --ui-scale: 1;
+    --font: "Georgia", "Palatino Linotype", "Book Antiqua", serif;
+    --sans: "Meiryo UI", "Yu Gothic UI", "Hiragino Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--navy);
+    color: var(--ink);
+    font-family: var(--sans);
+  }
+
+  /* ====== FULL-SCREEN START COVER (NAVY & GOLD PASSPORT) ====== */
+  #start-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: radial-gradient(circle at 30% 20%, #233c60 0%, #101e31 70%, #091321 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: opacity 0.4s ease;
+  }
+  #start-screen.hidden-cover {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .passport-cover {
+    position: relative;
+    width: min(460px, 94vw);
+    min-height: min(600px, 88vh);
+    background:
+      repeating-radial-gradient(circle at 0 0, rgba(255,255,255,0.018) 0, rgba(255,255,255,0.018) 1px, transparent 1px, transparent 4px),
+      linear-gradient(145deg, #1d3557 0%, #13253d 55%, #0c1728 100%);
+    border: 3px solid var(--gold);
+    border-radius: 16px 28px 28px 16px;
+    box-shadow:
+      -14px 0 0 #0a1421,
+      -16px 0 2px rgba(212,166,74,0.4),
+      0 28px 65px rgba(0,0,0,0.7),
+      inset 0 0 0 9px rgba(212,166,74,0.14),
+      inset 0 0 0 11px rgba(212,166,74,0.38),
+      inset 18px 0 28px rgba(0,0,0,0.45);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 36px 28px 30px;
+    text-align: center;
+    color: var(--gold-bright);
+    overflow: hidden;
+  }
+  .passport-cover::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 42px;
+    width: 18px;
+    height: 76px;
+    background: linear-gradient(180deg, #b83232 0%, #8c1f1f 100%);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+  }
+  .cover-top {
+    font-family: var(--font);
+    letter-spacing: 3px;
+    font-size: 0.92rem;
+    text-transform: uppercase;
+    opacity: 0.92;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+  }
+  .cover-emblem {
+    width: 142px;
+    height: 142px;
+    margin: 12px 0;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+  }
+  .cover-top {
+    font-family: var(--font);
+    letter-spacing: 3px;
+    font-size: 0.92rem;
+    text-transform: uppercase;
+    opacity: 0.9;
+  }
+  .cover-emblem {
+    width: 132px;
+    height: 132px;
+    margin: 12px 0;
+  }
+  .cover-title {
+    font-family: var(--font);
+    font-size: clamp(1.85rem, 4.5vw, 2.4rem);
+    letter-spacing: 2px;
+    line-height: 1.15;
+    margin: 0;
+    color: var(--gold-bright);
+    text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  }
+  .cover-sub {
+    margin: 10px 0 0;
+    font-size: 0.95rem;
+    color: #cbd5e1;
+    line-height: 1.45;
+  }
+  .cover-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .btn-gold {
+    background: linear-gradient(180deg, #f2cf7e 0%, #c99736 100%);
+    color: #14243b;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 1.02rem;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #7a5819, 0 10px 22px rgba(0,0,0,0.35);
+  }
+  .btn-gold:hover { filter: brightness(1.06); }
+  .btn-gold:active { transform: translateY(2px); box-shadow: 0 3px 0 #7a5819; }
+  .btn-outline-gold {
+    background: transparent;
+    color: var(--gold-bright);
+    border: 1.5px solid rgba(212,166,74,0.65);
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-outline-gold:hover { background: rgba(212,166,74,0.14); }
+  .cover-footer {
+    font-size: 0.78rem;
+    letter-spacing: 2px;
+    color: rgba(242,207,126,0.78);
+    text-transform: uppercase;
+  }
+
+  /* ====== MAP WORKSPACE ====== */
+  #app {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    background: radial-gradient(circle at 50% 45%, var(--ocean-1) 0%, var(--ocean-2) 100%);
+    overflow: hidden;
+  }
+
+  #hud-top {
+    position: fixed;
+    top: 12px;
+    left: 16px;
+    right: 16px;
+    z-index: 400;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .hud-pill {
+    pointer-events: auto;
+    background: rgba(20, 36, 59, 0.92);
+    color: var(--gold-bright);
+    border: 2px solid var(--gold);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.28);
+  }
+  .hud-pill .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--gold-bright);
+  }
+
+  #map-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: 58px 14px 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #map-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 1400px;
+    border: 7px solid #6e4f2c;
+    border-radius: 16px;
+    background: radial-gradient(circle at 50% 42%, #d2e6ee 0%, #a5c6d4 52%, #7ea7ba 100%);
+    box-shadow: 0 16px 46px rgba(0,0,0,0.42), inset 0 0 0 2px #d4a64a, inset 0 0 70px rgba(34,62,78,0.28);
+    overflow: hidden;
+  }
+  #world-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    user-select: none;
+  }
+
+  /* ====== ZERO-JITTER STATIONARY MAP PINS ======
+     NEVER apply transform/scale/translate on :hover or :active! */
+  .map-pin {
+    cursor: pointer;
+  }
+  .map-pin .pin-hit {
+    fill: transparent;
+    cursor: pointer;
+  }
+  .map-pin .pin-halo {
+    fill: rgba(242, 207, 126, 0.35);
+    stroke: var(--gold);
+    stroke-width: 3;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    pointer-events: none;
+  }
+  .map-pin:hover .pin-halo,
+  .map-pin:focus .pin-halo {
+    opacity: 1;
+  }
+  .map-pin.active-stop .pin-halo {
+    opacity: 1;
+    stroke: #f59e0b;
+    fill: rgba(245, 158, 11, 0.25);
+  }
+  .map-pin .pin-body {
+    fill: var(--crimson);
+    stroke: #ffffff;
+    stroke-width: 2.4;
+    transition: fill 0.15s ease, stroke 0.15s ease;
+    pointer-events: none;
+  }
+  .map-pin:hover .pin-body {
+    fill: #d43f3f;
+    stroke: var(--gold-bright);
+  }
+  .map-pin.cleared .pin-body {
+    fill: var(--emerald);
+    stroke: var(--gold-bright);
+    stroke-width: 2.5;
+  }
+  .map-pin.cleared:hover .pin-body {
+    fill: #25945c;
+  }
+  .pin-label {
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 800;
+    fill: #1b2836;
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: #f6eedc;
+    stroke-width: 3.8px;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .pin-num {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 900;
+    fill: #ffffff;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+
+  /* Flight path arcs */
+  .flight-arc {
+    fill: none;
+    stroke: rgba(184,50,50,0.42);
+    stroke-width: 2.2;
+    stroke-dasharray: 6 6;
+    pointer-events: none;
+  }
+  .flight-arc.lit {
+    stroke: var(--gold);
+    stroke-width: 3.2;
+    stroke-dasharray: 8 5;
+    animation: dashMove 1.4s linear infinite;
+  }
+  @keyframes dashMove {
+    to { stroke-dashoffset: -26; }
+  }
+
+  /* ====== STATION QUESTION CARD (WITH INDIVIDUAL SVG ILLUSTRATION) ====== */
+  #station-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 800;
+    background: rgba(12, 23, 38, 0.58);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 14px 82px;
+  }
+  #station-overlay.hidden { display: none; }
+
+  #station-card {
+    position: relative;
+    width: min(760px, 96vw);
+    max-height: calc(100vh - 102px);
+    overflow-y: auto;
+    background: var(--paper);
+    border: 3px solid var(--navy);
+    border-radius: 18px;
+    box-shadow: 0 22px 54px rgba(0,0,0,0.5), inset 0 0 0 4px var(--gold);
+    padding: 18px 22px 20px;
+    font-size: calc(15.5px * var(--ui-scale));
+  }
+  .sc-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 2px dashed rgba(20,36,59,0.2);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .sc-country {
+    margin: 0;
+    font-family: var(--font);
+    font-size: 1.38em;
+    color: var(--navy);
+    line-height: 1.1;
+  }
+  .sc-topic {
+    margin: 2px 0 0;
+    font-size: 0.84em;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .sc-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .tag {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 0.76em;
+    font-weight: 800;
+  }
+  .tag-page { background: var(--navy); color: var(--gold-bright); }
+  .tag-vocab { background: #fbe4df; color: var(--crimson); border: 1px solid rgba(184,50,50,0.3); }
+  .tag-close {
+    background: transparent;
+    border: 2px solid var(--navy);
+    color: var(--navy);
+    border-radius: 8px;
+    padding: 3px 10px;
+    font-weight: 900;
+    cursor: pointer;
+    font-size: 0.85em;
+  }
+  .tag-close:hover { background: var(--navy); color: #fff; }
+
+  .sc-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .sc-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--paper-dark);
+    border: 2px solid var(--navy);
+  }
+  .sc-dot.current { background: var(--gold); }
+  .sc-dot.done { background: var(--emerald); border-color: var(--emerald); }
+  /* Prominent Individual Picture Frame (Postcard / Stamp Window) */
+  .sc-pic-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    aspect-ratio: 16 / 9;
+    margin: 0 auto 14px;
+    border: 4px solid #fffdf7;
+    outline: 3px solid var(--navy);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #efe3c7;
+    box-shadow: 0 10px 24px rgba(20,36,59,0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #sc-pic {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sc-pic-wrap img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .sc-pic-wrap img.loaded {
+    opacity: 1;
+  }
+  .sc-pic-caption {
+    position: absolute;
+    left: 10px;
+    bottom: 8px;
+    background: rgba(20, 36, 59, 0.84);
+    color: var(--gold-bright);
+    border: 1px solid rgba(212,166,74,0.65);
+    border-radius: 6px;
+    padding: 2px 9px;
+    font-size: 0.72em;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    pointer-events: none;
+  }
+  .pic-stamp-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(255, 253, 247, 0.96);
+    color: var(--emerald);
+    border: 3px double var(--emerald);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 0.82em;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    transform: rotate(-12deg) scale(1.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.24s cubic-bezier(0.18, 1.55, 0.35, 1), opacity 0.2s ease;
+    z-index: 2;
+  }
+  .pic-stamp-badge.show {
+    transform: rotate(-12deg) scale(1);
+    opacity: 1;
+  }
+
+  .sc-question {
+    background: #fffdf7;
+    border: 2px solid rgba(20,36,59,0.2);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+  }
+  .sc-q-en {
+    margin: 0;
+    font-size: 1.15em;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .sc-q-ja {
+    margin: 6px 0 0;
+    font-size: 0.9em;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .sc-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 560px) {
+    .sc-options { grid-template-columns: 1fr; }
+  }
+  .opt-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    background: #fff;
+    border: 2px solid #c9ba9b;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: var(--sans);
+    font-size: 0.98em;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--navy);
+    background: #f5efe0;
+  }
+  .opt-btn:disabled { cursor: default; }
+  .opt-key {
+    width: 25px;
+    height: 25px;
+    border-radius: 6px;
+    background: var(--paper-dark);
+    color: var(--navy);
+    display: grid;
+    place-items: center;
+    font-size: 0.8em;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .opt-btn.correct { border-color: var(--emerald); background: var(--emerald-bg); color: var(--emerald); }
+  .opt-btn.correct .opt-key { background: var(--emerald); color: #fff; }
+  .opt-btn.wrong { border-color: var(--crimson); background: var(--bad-bg); color: var(--crimson); }
+  .opt-btn.wrong .opt-key { background: var(--crimson); color: #fff; }
+
+  .sc-feedback {
+    display: none;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.9em;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .sc-feedback.show { display: block; }
+  .sc-feedback.ok { background: var(--emerald-bg); color: var(--emerald); border: 1.5px solid var(--emerald); }
+  .sc-feedback.ng { background: var(--bad-bg); color: var(--crimson); border: 1.5px solid var(--crimson); }
+
+  .sc-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn-action {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 18px;
+    font-size: 0.94em;
+    font-weight: 800;
+    cursor: pointer;
+    background: var(--navy);
+    color: var(--gold-bright);
+    box-shadow: 0 3px 0 #091321;
+  }
+  .btn-action:hover { background: var(--navy-light); }
+  .btn-action.ghost {
+    background: transparent;
+    color: var(--navy);
+    border: 2px solid var(--navy);
+    box-shadow: none;
+  }
+  .btn-action.ghost:hover { background: rgba(20,36,59,0.08); }
+
+  /* ====== PRE-A1 SCAFFOLDING: AUDIO & 50/50 HINT BAR ====== */
+  .sc-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 999px;
+    padding: 5px 13px;
+    font-family: var(--sans);
+    font-size: 0.8em;
+    font-weight: 800;
+    cursor: pointer;
+    border: 2px solid var(--navy);
+    background: #fffdf7;
+    color: var(--navy);
+    transition: background 0.15s ease, opacity 0.15s ease;
+  }
+  .tool-btn:hover:not(:disabled) { background: #efe3c7; }
+  .tool-btn:disabled { opacity: 0.45; cursor: default; }
+  .tool-btn.audio-btn { background: #e8f2fa; border-color: #1e4b7a; color: #1e4b7a; }
+  .tool-btn.audio-btn:hover:not(:disabled) { background: #d4e8f7; }
+  .tool-btn.hint-btn { background: #fff5db; border-color: #b8892e; color: #7a5819; }
+  .tool-btn.hint-btn:hover:not(:disabled) { background: #fae8b8; }
+  .opt-btn.eliminated {
+    opacity: 0.25;
+    text-decoration: line-through;
+    pointer-events: none;
+  }
+  .opt-btn.retry-shake {
+    animation: shakeBtn 0.28s ease;
+  }
+  @keyframes shakeBtn {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  /* ====== STAMP SLAM ANIMATION MODAL ====== */
+  #stamp-slam-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    background: rgba(10, 18, 30, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+  }
+  #stamp-slam-overlay.show { display: flex; }
+  .slam-stamp {
+    width: 224px;
+    height: 224px;
+    border: 7px double var(--crimson);
+    border-radius: 50%;
+    background: rgba(246, 238, 220, 0.97);
+    color: var(--crimson);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 14px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+    animation: slamDown 0.55s cubic-bezier(0.18, 1.55, 0.35, 1) forwards;
+    transform: rotate(-10deg);
+  }
+  @keyframes slamDown {
+    0% { transform: scale(3) rotate(-28deg); opacity: 0; }
+    58% { transform: scale(0.9) rotate(-8deg); opacity: 1; }
+    100% { transform: scale(1) rotate(-10deg); opacity: 1; }
+  }
+  .slam-unit { font-size: 0.78rem; font-weight: 900; letter-spacing: 2px; }
+  .slam-country { font-family: var(--font); font-size: 1.4rem; font-weight: 900; margin: 4px 0; line-height: 1.1; }
+  .slam-status {
+    margin-top: 4px;
+    padding: 2px 10px;
+    border: 2px solid var(--crimson);
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+  }
+  .slam-score { font-size: 0.78rem; font-weight: 800; margin-top: 6px; color: var(--navy); }
+
+  /* ====== PASSPORT BOOKLET DRAWER ====== */
+  #passport-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(10, 18, 30, 0.72);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 14px 86px;
+  }
+  #passport-drawer.show { display: flex; }
+  .booklet {
+    width: min(960px, 96vw);
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    background:
+      repeating-linear-gradient(0deg, rgba(160,132,84,0.035) 0, rgba(160,132,84,0.035) 1px, transparent 1px, transparent 3px),
+      linear-gradient(90deg, #f3e8cf 0%, #fbf5e6 48%, #e4d2b0 50%, #fbf5e6 52%, #f3e8cf 100%);
+    border: 6px solid var(--navy);
+    border-radius: 16px;
+    box-shadow: 0 26px 64px rgba(0,0,0,0.6), inset 0 0 0 3px var(--gold), inset 0 0 0 7px rgba(20,36,59,0.12);
+    padding: 22px 24px;
+  }
+  #passport-drawer.show { display: flex; }
+  .booklet {
+    width: min(940px, 96vw);
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    background: var(--paper);
+    border: 5px solid var(--navy);
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55), inset 0 0 0 3px var(--gold);
+    padding: 20px 22px;
+  }
+  .booklet-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 2px solid rgba(20,36,59,0.2);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .booklet-head h2 { margin: 0; font-family: var(--font); color: var(--navy); font-size: 1.35rem; }
+  .stamp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .stamp-slot {
+    min-height: 124px;
+    border: 2px dashed #b9a886;
+    border-radius: 12px;
+    background: rgba(255,253,247,0.7);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+    cursor: pointer;
+  }
+  .stamp-slot:hover { background: #fffdf7; }
+  .stamp-slot .slot-num { font-size: 0.72rem; font-weight: 800; color: var(--muted); }
+  .stamp-slot .slot-name { font-size: 0.92rem; font-weight: 800; color: #7a7060; margin-top: 2px; }
+  .stamp-slot .slot-empty { font-size: 0.72rem; color: #9c917d; margin-top: 6px; font-style: italic; }
+  .stamp-slot.inked {
+    border: 3px double var(--crimson);
+    background: #fff9f2;
+    transform: rotate(-2.5deg);
+  }
+  .stamp-slot.inked.alt { border-color: var(--emerald); transform: rotate(2deg); }
+  .stamp-slot.inked.alt .ink-txt { color: var(--emerald); }
+  .stamp-slot.inked.navy { border-color: var(--navy); transform: rotate(-1.5deg); }
+  .stamp-slot.inked.navy .ink-txt { color: var(--navy); }
+  .ink-txt { color: var(--crimson); font-weight: 900; line-height: 1.15; }
+  .ink-badge {
+    margin-top: 4px;
+    font-size: 0.65rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    padding: 1px 6px;
+    border: 1.5px solid currentColor;
+    border-radius: 4px;
+  }
+
+  /* ====== COMPLETION OVERLAY ====== */
+  #complete-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1600;
+    background: rgba(14, 26, 43, 0.86);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  #complete-overlay.show { display: flex; }
+  .complete-card {
+    background: var(--paper);
+    border: 4px solid var(--gold);
+    border-radius: 20px;
+    padding: 32px 28px;
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  }
+
+  #fx-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1700;
+  }
+
+  /* ====== FIXED BOTTOM DOCK (#dock) — UNAFFECTED BY A-/A+ ZOOM ====== */
+  #dock {
+    position: fixed;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    z-index: 1800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(18, 34, 56, 0.96);
+    border: 1.5px solid var(--gold);
+    border-radius: 999px;
+    padding: 7px 12px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    font-family: var(--sans);
+    font-size: 13px;
+    max-width: calc(100vw - 20px);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  #dock button {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border: 1px solid rgba(212,166,74,0.4);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  #dock button:hover { background: rgba(212,166,74,0.28); }
+  #dock button.active { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+  .dock-sep { width: 1px; height: 18px; background: rgba(212,166,74,0.35); flex-shrink: 0; }
+  #zoom-readout { font-size: 12px; font-weight: 800; color: var(--gold-bright); min-width: 38px; text-align: center; }
+
+  /* Subtle unobtrusive watermark */
+  #watermark {
+    position: fixed;
+    left: 12px;
+    bottom: 8px;
+    font-size: 11px;
+    color: rgba(20, 36, 59, 0.48);
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    pointer-events: none;
+    user-select: none;
+    z-index: 1750;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<canvas id="fx-canvas"></canvas>
+
+<!-- START SCREEN: Navy-Blue & Gold Passport Cover -->
+<section id="start-screen">
+  <div class="passport-cover">
+    <div class="cover-top">Watching Worlds &bull; Units 1–13</div>
+    <svg class="cover-emblem" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="60" cy="60" r="52" stroke="#f2cf7e" stroke-width="2.5"/>
+      <circle cx="60" cy="60" r="44" stroke="#d4a64a" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <circle cx="60" cy="60" r="30" stroke="#f2cf7e" stroke-width="2"/>
+      <ellipse cx="60" cy="60" rx="14" ry="30" stroke="#f2cf7e" stroke-width="1.6"/>
+      <line x1="30" y1="60" x2="90" y2="60" stroke="#f2cf7e" stroke-width="1.6"/>
+      <path d="M35 45 Q60 52 85 45" stroke="#d4a64a" stroke-width="1.3"/>
+      <path d="M35 75 Q60 68 85 75" stroke="#d4a64a" stroke-width="1.3"/>
+      <polygon points="60,12 63,21 72,21 65,26 67,34 60,29 53,34 55,26 48,21 57,21" fill="#f2cf7e"/>
+    </svg>
+    <div>
+      <h1 class="cover-title">WORLD STAMP<br>RALLY PASSPORT</h1>
+      <p class="cover-sub" data-en="Travel to all 13 countries, solve picture clues from the textbook, and collect every passport stamp!"
+         data-ja="全13か国を旅して教科書のイラストクイズに挑戦し、すべてのパスポートスタンプを集めよう！">
+        Travel to all 13 countries, solve picture clues from the textbook, and collect every passport stamp!
+      </p>
+    </div>
+    <div class="cover-actions">
+      <button class="btn-gold" onclick="openPassportAndStart()">
+        <span data-en="OPEN PASSPORT & START" data-ja="パスポートを開いてスタート">OPEN PASSPORT &amp; START</span>
+      </button>
+      <button class="btn-outline-gold" onclick="jumpToMap()">
+        <span data-en="Jump to World Map" data-ja="ワールドマップへ">Jump to World Map</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN INTERACTIVE WORLD MAP -->
+<div id="app">
+  <div id="hud-top">
+    <div class="hud-pill">
+      <span class="dot"></span>
+      <span data-en="Passport Stamps:" data-ja="獲得スタンプ:">Passport Stamps:</span>
+      <span id="hud-stamps">0 / 13</span>
+    </div>
+    <div class="hud-pill">
+      <span data-en="Score:" data-ja="スコア:">Score:</span>
+      <span id="hud-score">0</span>
+    </div>
+  </div>
+
+  <div id="map-stage">
+    <div id="map-frame">
+      <svg id="world-svg" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="oceanGrad" cx="50%" cy="44%" r="65%">
+            <stop offset="0%" stop-color="#d4e8f0"/>
+            <stop offset="55%" stop-color="#a6c8d6"/>
+            <stop offset="100%" stop-color="#7aa2b5"/>
+          </radialGradient>
+          <linearGradient id="landGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#f3ead4"/>
+            <stop offset="55%" stop-color="#e5d5b5"/>
+            <stop offset="100%" stop-color="#d5bf96"/>
+          </linearGradient>
+          <filter id="landShadow" x="-8%" y="-8%" width="116%" height="116%">
+            <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#2b4c5e" flood-opacity="0.28"/>
+          </filter>
+          <pattern id="latlon" width="60" height="60" patternUnits="userSpaceOnUse">
+            <path d="M 60 0 L 0 0 0 60" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1" stroke-dasharray="4 4"/>
+          </pattern>
+        </defs>
+
+        <!-- Ocean Depth & Vintage Graticule -->
+        <rect width="1200" height="620" fill="url(#oceanGrad)"/>
+        <rect width="1200" height="620" fill="url(#latlon)"/>
+
+        <!-- Real High-Resolution Vintage World Map Layer -->
+        <image
+          id="world-map-img"
+          href="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/World_map_-_low_resolution.svg/1280px-World_map_-_low_resolution.svg.png"
+          x="0" y="0" width="1200" height="620"
+          preserveAspectRatio="xMidYMid slice"
+          opacity="0.72"
+          style="filter: sepia(0.55) hue-rotate(-12deg) saturate(1.15) contrast(1.08);"
+        />
+        <!-- Warm vintage parchment tint over map -->
+        <rect width="1200" height="620" fill="#d9c298" opacity="0.22" pointer-events="none"/>
+
+        <!-- Subtle Ocean Wave Accents -->
+        <g fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="1.6" stroke-linecap="round">
+          <path d="M120,420 Q135,414 150,420 T180,420"/>
+          <path d="M410,275 Q425,269 440,275 T470,275"/>
+          <path d="M430,455 Q445,449 460,455 T490,455"/>
+          <path d="M730,440 Q745,434 760,440 T790,440"/>
+          <path d="M1070,335 Q1085,329 1100,335 T1130,335"/>
+        </g>
+
+        <!-- Tropics & Equator -->
+        <line x1="0" y1="242" x2="1200" y2="242" stroke="rgba(20,36,59,0.22)" stroke-width="1" stroke-dasharray="8 8"/>
+        <line x1="0" y1="340" x2="1200" y2="340" stroke="rgba(184,50,50,0.48)" stroke-width="1.8" stroke-dasharray="10 6"/>
+        <line x1="0" y1="438" x2="1200" y2="438" stroke="rgba(20,36,59,0.22)" stroke-width="1" stroke-dasharray="8 8"/>
+        <text x="18" y="334" font-size="11" fill="rgba(20,36,59,0.72)" font-weight="800" letter-spacing="2">EQUATOR</text>
+
+        <!-- Detailed Vintage Compass Rose -->
+        <g transform="translate(88, 515)">
+          <circle cx="0" cy="0" r="38" fill="rgba(246,238,220,0.92)" stroke="#6e4f2c" stroke-width="2.5"/>
+          <circle cx="0" cy="0" r="31" fill="none" stroke="#d4a64a" stroke-width="1" stroke-dasharray="3 3"/>
+          <polygon points="0,-29 7,-7 0,0 -7,-7" fill="#b83232"/>
+          <polygon points="0,29 7,7 0,0 -7,7" fill="#14243b"/>
+          <polygon points="29,0 7,7 0,0 7,-7" fill="#14243b"/>
+          <polygon points="-29,0 -7,7 0,0 -7,-7" fill="#14243b"/>
+          <circle cx="0" cy="0" r="4" fill="#d4a64a" stroke="#14243b" stroke-width="1"/>
+          <text x="0" y="-42" font-size="11" font-weight="900" fill="#14243b" text-anchor="middle">N</text>
+          <text x="0" y="51" font-size="10" font-weight="800" fill="#14243b" text-anchor="middle">S</text>
+          <text x="45" y="4" font-size="10" font-weight="800" fill="#14243b" text-anchor="middle">E</text>
+          <text x="-45" y="4" font-size="10" font-weight="800" fill="#14243b" text-anchor="middle">W</text>
+        </g>
+
+        <!-- Dynamic Flight Paths -->
+        <g id="flight-paths"></g>
+
+        <!-- Dynamic Stationary Country Pins -->
+        <g id="map-pins"></g>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- STATION QUESTION CARD OVERLAY -->
+<div id="station-overlay" class="hidden">
+  <div id="station-card">
+    <div class="sc-head">
+      <div>
+        <h2 id="sc-country" class="sc-country"></h2>
+        <p id="sc-topic" class="sc-topic"></p>
+      </div>
+      <div class="sc-badges">
+        <span id="sc-page" class="tag tag-page">p.2</span>
+        <span id="sc-vocab" class="tag tag-vocab">vocab</span>
+        <button class="tag-close" onclick="closeStation()">&#10005;</button>
+      </div>
+    </div>
+
+    <div id="sc-dots" class="sc-dots"></div>
+
+    <!-- Dedicated Per-Question Inline SVG Picture Clue -->
+    <div class="sc-pic-wrap">
+      <div id="sc-pic"></div>
+      <div id="pic-stamp-badge" class="pic-stamp-badge">
+        <span>&#10003;</span>
+        <span>GOT IT!</span>
+      </div>
+    </div>
+
+    <div class="sc-question">
+      <p id="sc-q-en" class="sc-q-en"></p>
+      <p id="sc-q-ja" class="sc-q-ja hidden"></p>
+    </div>
+
+    <div class="sc-tools">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="sc-listen-btn" class="tool-btn audio-btn" onclick="speakQuestion()">&#128266; Listen</button>
+        <button id="sc-hint-btn" class="tool-btn hint-btn" onclick="useFiftyFifty()">&#128161; 50/50 Hint</button>
+      </div>
+      <span id="sc-chances" style="font-size:0.78em;font-weight:800;color:var(--muted);"></span>
+    </div>
+
+    <div id="sc-options" class="sc-options"></div>
+    <div id="sc-feedback" class="sc-feedback"></div>
+
+    <div class="sc-footer">
+      <button id="sc-back-btn" class="btn-action ghost" onclick="prevStationQ()">&larr; Back</button>
+      <button id="sc-next-btn" class="btn-action hidden" onclick="nextStationQ()">Next &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<!-- STAMP SLAM ANIMATION OVERLAY -->
+<div id="stamp-slam-overlay" onclick="dismissStampSlam()">
+  <div class="slam-stamp">
+    <div id="slam-unit" class="slam-unit">UNIT 1</div>
+    <div id="slam-country" class="slam-country">CHINA</div>
+    <div class="slam-status">CLEARED</div>
+    <div id="slam-score" class="slam-score">4 / 4</div>
+  </div>
+  <button class="btn-gold" onclick="dismissStampSlam()">Continue Journey &rarr;</button>
+</div>
+
+<!-- PASSPORT BOOKLET DRAWER -->
+<div id="passport-drawer">
+  <div class="booklet">
+    <div class="booklet-head">
+      <h2>&#9992; Passport Booklet &mdash; <span id="booklet-count">0</span> / 13 Stamps</h2>
+      <button class="btn-action" onclick="togglePassportDrawer()">Close</button>
+    </div>
+    <div id="stamp-grid" class="stamp-grid"></div>
+  </div>
+</div>
+
+<!-- COMPLETION OVERLAY -->
+<div id="complete-overlay">
+  <div class="complete-card">
+    <div style="font-size:3rem;">&#127757;</div>
+    <h2 style="font-family:var(--font);color:var(--navy);margin:6px 0;">PASSPORT COMPLETE!</h2>
+    <p style="color:var(--muted);margin:6px 0 14px;">You visited all 13 countries in <em>Watching Worlds</em> and collected every stamp!</p>
+    <div id="complete-score" style="font-size:2rem;font-weight:900;color:var(--crimson);margin-bottom:18px;"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-gold" onclick="resetAll()">&#8635; Play Again / Retry</button>
+      <button class="btn-action" onclick="document.getElementById('complete-overlay').classList.remove('show')">Inspect Map</button>
+    </div>
+  </div>
+</div>
+
+<div id="watermark">cmarasigan</div>
+
+<!-- Fixed bottom navigation dock (#dock) — UNAFFECTED by A-/A+ scaling -->
+<nav id="dock" aria-label="Game Controls">
+  <button id="dock-map" class="active" onclick="jumpToMap()">Map</button>
+  <button id="dock-passport" onclick="togglePassportDrawer()">Passport (<span id="dock-count">0</span>/13)</button>
+  <div class="dock-sep"></div>
+  <button id="dock-lang" onclick="toggleLang()">EN/JA</button>
+  <div class="dock-sep"></div>
+  <button onclick="changeScale(-0.1)" title="Decrease text size">A-</button>
+  <span id="zoom-readout">100%</span>
+  <button onclick="changeScale(0.1)" title="Increase text size">A+</button>
+  <div class="dock-sep"></div>
+  <button id="dock-mute" onclick="toggleMute()">Sound: ON</button>
+  <button onclick="resetAll()" title="Reset all stamps">Reset</button>
+  <button id="fs" onclick="toggleFullscreen()">Fullscreen</button>
+</nav>
+
+<script>
+// ====== WEB AUDIO API SYNTH (ZERO EXTERNAL AUDIO) ======
+let audioCtx = null;
+let isMuted = false;
+
+function getCtx() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  return audioCtx;
+}
+function playTone(freq, dur, type = "sine", vol = 0.14, delay = 0) {
+  if (isMuted) return;
+  try {
+    const ctx = getCtx();
+    if (!ctx) return;
+    if (ctx.state === "suspended") ctx.resume();
+    const t = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur);
+  } catch (e) {}
+}
+function sfxClick() { playTone(520, 0.06, "triangle", 0.1); }
+function sfxCorrect() {
+  playTone(587.33, 0.12, "sine", 0.14, 0);
+  playTone(880, 0.22, "sine", 0.16, 0.09);
+}
+function sfxWrong() {
+  playTone(190, 0.16, "sawtooth", 0.11, 0);
+  playTone(145, 0.24, "sawtooth", 0.11, 0.08);
+}
+function sfxStampSlam() {
+  playTone(110, 0.18, "triangle", 0.28, 0);
+  playTone(72, 0.24, "sine", 0.25, 0.02);
+  playTone(660, 0.15, "sine", 0.1, 0.14);
+}
+
+// ====== CONFETTI BURST FX ======
+const fxCanvas = document.getElementById("fx-canvas");
+const fxCtx = fxCanvas.getContext("2d");
+let particles = [];
+function resizeFx() { fxCanvas.width = window.innerWidth; fxCanvas.height = window.innerHeight; }
+window.addEventListener("resize", resizeFx);
+resizeFx();
+
+function burstConfetti(x, y, count = 36) {
+  const colors = ["#d4a64a", "#f2cf7e", "#b83232", "#1f7a4c", "#ffffff", "#1e3554"];
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 3 + Math.random() * 8;
+    particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 3, size: 5 + Math.random() * 6, color: colors[i % colors.length], life: 1 });
+  }
+  if (particles.length <= count) requestAnimationFrame(tickFx);
+}
+function tickFx() {
+  fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+  particles = particles.filter(p => p.life > 0.02);
+  for (const p of particles) {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.life -= 0.02;
+    fxCtx.globalAlpha = Math.max(0, p.life);
+    fxCtx.fillStyle = p.color;
+    fxCtx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+  }
+  fxCtx.globalAlpha = 1;
+  if (particles.length > 0) requestAnimationFrame(tickFx);
+}
+
+// ====== UNIQUE INLINE SVG ILLUSTRATION PER QUESTION ======
+function drawSVG(picId, label = "", bgOverride = "", emoji = "") {
+  const wrap = (bg, inner) =>
+    `<svg viewBox="0 0 280 150" xmlns="http://www.w3.org/2000/svg"><rect width="280" height="150" fill="${bg}"/>${inner}</svg>`;
+
+  const pics = {
+    // 1. China
+    cn_mapo: wrap("#fff1e0", `
+      <ellipse cx="140" cy="112" rx="95" ry="20" fill="#d9c6a9"/>
+      <path d="M55,80 Q140,145 225,80 Z" fill="#b83232"/>
+      <ellipse cx="140" cy="80" rx="85" ry="26" fill="#d64527"/>
+      <rect x="92" y="64" width="22" height="18" rx="3" fill="#fff8e6"/>
+      <rect x="128" y="60" width="24" height="19" rx="3" fill="#fff8e6"/>
+      <rect x="162" y="66" width="20" height="17" rx="3" fill="#fff8e6"/>
+      <rect x="110" y="76" width="20" height="16" rx="3" fill="#fff8e6"/>
+      <rect x="148" y="78" width="22" height="16" rx="3" fill="#fff8e6"/>
+      <circle cx="105" cy="70" r="3" fill="#1f7a4c"/><circle cx="155" cy="72" r="3" fill="#1f7a4c"/>
+      <text x="140" y="28" text-anchor="middle" font-size="13" font-weight="900" fill="#8b2615">SPICY TOFU</text>`),
+    cn_yumcha: wrap("#eef6ee", `
+      <rect x="0" y="102" width="280" height="48" fill="#c7b292"/>
+      <circle cx="95" cy="86" r="28" fill="#d4a64a"/><ellipse cx="95" cy="60" rx="16" ry="5" fill="#b8892e"/>
+      <path d="M67,86 Q45,86 52,66" stroke="#b8892e" stroke-width="5" fill="none"/>
+      <path d="M123,80 L142,70" stroke="#b8892e" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="190" cy="90" r="34" fill="#d6b482" stroke="#8b6b3e" stroke-width="3"/>
+      <circle cx="176" cy="84" r="11" fill="#fff6e3"/><circle cx="204" cy="84" r="11" fill="#fff6e3"/><circle cx="190" cy="101" r="11" fill="#fff6e3"/>
+      <text x="140" y="26" text-anchor="middle" font-size="13" font-weight="900" fill="#2c5e3b">TEA &amp; DIM SUM</text>`),
+    cn_wheat: wrap("#f9f2dc", `
+      <rect x="0" y="110" width="280" height="40" fill="#d4a64a" opacity="0.35"/>
+      <path d="M90,120 L120,30 M140,120 L140,25 M190,120 L160,30" stroke="#c28e2b" stroke-width="4"/>
+      <ellipse cx="115" cy="48" rx="9" ry="5" transform="rotate(-30 115 48)" fill="#e8b84d"/>
+      <ellipse cx="140" cy="40" rx="9" ry="5" fill="#e8b84d"/>
+      <ellipse cx="165" cy="48" rx="9" ry="5" transform="rotate(30 165 48)" fill="#e8b84d"/>
+      <ellipse cx="140" cy="60" rx="10" ry="5" fill="#d4a64a"/>
+      <text x="140" y="136" text-anchor="middle" font-size="13" font-weight="900" fill="#7a5819">NOODLES &amp; BREAD</text>`),
+    cn_dumpling: wrap("#fdeeee", `
+      <ellipse cx="140" cy="96" rx="88" ry="22" fill="#e6d6b5"/>
+      <path d="M88,92 Q140,36 192,92 Q140,108 88,92 Z" fill="#fff3d6" stroke="#c9a55b" stroke-width="3"/>
+      <path d="M104,74 Q140,56 176,74" fill="none" stroke="#c9a55b" stroke-width="2" stroke-dasharray="5 3"/>
+      <ellipse cx="220" cy="62" rx="22" ry="12" fill="#d4a64a" stroke="#7a5819" stroke-width="2"/>
+      <text x="140" y="28" text-anchor="middle" font-size="13" font-weight="900" fill="#b83232">OLD MONEY SHAPE</text>`),
+
+    // 2. Singapore
+    sg_equator: wrap("#cfe8f3", `
+      <circle cx="140" cy="75" r="52" fill="#4f9cc2" stroke="#14243b" stroke-width="2"/>
+      <path d="M110,48 Q140,60 155,95 Q128,110 105,82 Z" fill="#7bbd7e"/>
+      <line x1="65" y1="75" x2="215" y2="75" stroke="#b83232" stroke-width="3" stroke-dasharray="6 4"/>
+      <circle cx="142" cy="64" r="5" fill="#f2cf7e" stroke="#b83232" stroke-width="2"/>
+      <text x="140" y="142" text-anchor="middle" font-size="12" font-weight="900" fill="#b83232">0° LATITUDE LINE</text>`),
+    sg_lang: wrap("#e8f0f6", `
+      <rect x="42" y="24" width="196" height="102" rx="10" fill="#14243b" stroke="#d4a64a" stroke-width="3"/>
+      <text x="140" y="50" text-anchor="middle" font-size="15" font-weight="900" fill="#f2cf7e">ENGLISH</text>
+      <text x="140" y="72" text-anchor="middle" font-size="15" font-weight="900" fill="#ffffff">中文 (CHINESE)</text>
+      <text x="140" y="94" text-anchor="middle" font-size="15" font-weight="900" fill="#7fd1a8">MELAYU</text>
+      <text x="140" y="116" text-anchor="middle" font-size="14" font-weight="900" fill="#f7b3b3">தமிழ் ( ??? )</text>`),
+    sg_school: wrap("#f4f6e8", `
+      <rect x="52" y="54" width="176" height="72" rx="6" fill="#fffdf7" stroke="#1f7a4c" stroke-width="3"/>
+      <polygon points="40,58 140,22 240,58" fill="#1f7a4c"/>
+      <rect x="122" y="88" width="36" height="38" fill="#d4a64a"/>
+      <text x="140" y="78" text-anchor="middle" font-size="12" font-weight="900" fill="#14243b">ENGLISH + MOTHER ???</text>`),
+    sg_note: wrap("#edf5ec", `
+      <rect x="45" y="34" width="190" height="86" rx="8" fill="#d3ebd4" stroke="#1f7a4c" stroke-width="3"/>
+      <circle cx="95" cy="77" r="24" fill="#1f7a4c" opacity="0.22"/>
+      <text x="165" y="64" text-anchor="middle" font-size="14" font-weight="900" fill="#14243b">$ 10</text>
+      <text x="140" y="98" text-anchor="middle" font-size="11" font-weight="800" fill="#1f7a4c">SINGAPORE • 4 LANGUAGES</text>`),
+
+    // 3. Australia
+    au_cozzie: wrap("#c2ebfa", `
+      <rect x="0" y="102" width="280" height="48" fill="#f2d68b"/>
+      <path d="M98,42 L182,42 L192,102 L152,102 L140,74 L128,102 L88,102 Z" fill="#14243b"/>
+      <rect x="96" y="42" width="88" height="10" fill="#f2cf7e"/>
+      <text x="140" y="28" text-anchor="middle" font-size="13" font-weight="900" fill="#14243b">BONDI BEACH WEAR</text>`),
+    au_aboriginal: wrap("#fbe4d0", `
+      <circle cx="140" cy="75" r="48" fill="#b84a27" opacity="0.2"/>
+      <path d="M55,105 Q140,40 225,105" stroke="#8b3214" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <circle cx="80" cy="90" r="4" fill="#f2cf7e"/><circle cx="110" cy="70" r="4" fill="#f2cf7e"/>
+      <circle cx="140" cy="62" r="5" fill="#14243b"/><circle cx="170" cy="70" r="4" fill="#f2cf7e"/>
+      <circle cx="200" cy="90" r="4" fill="#f2cf7e"/>
+      <text x="140" y="136" text-anchor="middle" font-size="12" font-weight="900" fill="#6b250f">FIRST INHABITANTS</text>`),
+    au_eye: wrap("#e8f2fa", `
+      <text x="80" y="68" text-anchor="middle" font-size="28" font-weight="900" fill="#14243b">"A"</text>
+      <text x="140" y="66" text-anchor="middle" font-size="22" font-weight="900" fill="#b83232">&rarr;</text>
+      <ellipse cx="205" cy="60" rx="34" ry="20" fill="#fff" stroke="#14243b" stroke-width="3"/>
+      <circle cx="205" cy="60" r="10" fill="#2c6eb0"/><circle cx="205" cy="60" r="5" fill="#14243b"/>
+      <text x="140" y="118" text-anchor="middle" font-size="13" font-weight="900" fill="#14243b">"today" &rarr; "to die"</text>`),
+    au_brekky: wrap("#fff4de", `
+      <rect x="64" y="54" width="76" height="58" rx="8" fill="#d4954a" stroke="#7a4c14" stroke-width="3"/>
+      <rect x="74" y="64" width="56" height="38" rx="4" fill="#f7d388"/>
+      <rect x="166" y="64" width="44" height="48" rx="6" fill="#fff" stroke="#14243b" stroke-width="3"/>
+      <path d="M210,74 Q226,74 226,88 Q226,102 210,102" fill="none" stroke="#14243b" stroke-width="3"/>
+      <text x="140" y="34" text-anchor="middle" font-size="14" font-weight="900" fill="#7a4c14">BREKKY SPECIAL $6</text>`),
+
+    // 4. India
+    in_himalayas: wrap("#dcecf7", `
+      <polygon points="30,118 96,42 156,118" fill="#6b8599"/>
+      <polygon points="96,42 74,68 118,68" fill="#ffffff"/>
+      <polygon points="108,118 182,30 252,118" fill="#516c80"/>
+      <polygon points="182,30 156,62 208,62" fill="#ffffff"/>
+      <path d="M0,126 Q140,112 280,126 L280,150 L0,150 Z" fill="#3a92b8"/>
+      <text x="140" y="142" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">SOURCE OF THE GANGES</text>`),
+    in_hindu: wrap("#fff1db", `
+      <circle cx="140" cy="70" r="40" fill="#e67e22" opacity="0.22"/>
+      <path d="M88,110 L192,110 L176,66 L140,34 L104,66 Z" fill="#e67e22" stroke="#8a4408" stroke-width="2.5"/>
+      <circle cx="140" cy="30" r="6" fill="#d4a64a"/>
+      <text x="140" y="136" text-anchor="middle" font-size="13" font-weight="900" fill="#8a4408">80% OF INDIA</text>`),
+    in_ghats: wrap("#fcebd2", `
+      <rect x="0" y="106" width="280" height="44" fill="#3b97bf"/>
+      <rect x="40" y="88" width="200" height="18" fill="#d6b48a" stroke="#8c6d46"/>
+      <rect x="58" y="70" width="164" height="18" fill="#e0c29b" stroke="#8c6d46"/>
+      <rect x="76" y="52" width="128" height="18" fill="#ebd0ad" stroke="#8c6d46"/>
+      <text x="140" y="34" text-anchor="middle" font-size="13" font-weight="900" fill="#6b4b22">STEPPED BATHING PLACES</text>`),
+    in_puja: wrap("#261d3a", `
+      <circle cx="90" cy="96" r="24" fill="#f2cf7e" opacity="0.28"/>
+      <circle cx="140" cy="92" r="30" fill="#f2cf7e" opacity="0.32"/>
+      <circle cx="190" cy="96" r="24" fill="#f2cf7e" opacity="0.28"/>
+      <polygon points="90,62 98,94 82,94" fill="#ff9f1c"/>
+      <polygon points="140,52 150,90 130,90" fill="#ffd166"/>
+      <polygon points="190,62 198,94 182,94" fill="#ff9f1c"/>
+      <rect x="76" y="94" width="28" height="10" rx="3" fill="#d4a64a"/>
+      <rect x="124" y="90" width="32" height="12" rx="3" fill="#d4a64a"/>
+      <rect x="176" y="94" width="28" height="10" rx="3" fill="#d4a64a"/>
+      <text x="140" y="28" text-anchor="middle" font-size="13" font-weight="900" fill="#ffd166">NIGHT CEREMONY</text>`),
+
+    // 5. Turkey
+    tr_three: wrap("#fbeee6", `
+      <circle cx="72" cy="80" r="30" fill="#d4a64a" opacity="0.35" stroke="#8c621d" stroke-width="2"/>
+      <circle cx="140" cy="80" r="30" fill="#b83232" opacity="0.3" stroke="#8c1d1d" stroke-width="2"/>
+      <circle cx="208" cy="80" r="30" fill="#1e3554" opacity="0.25" stroke="#1e3554" stroke-width="2"/>
+      <text x="72" y="84" text-anchor="middle" font-size="11" font-weight="900" fill="#14243b">CHINA</text>
+      <text x="140" y="84" text-anchor="middle" font-size="11" font-weight="900" fill="#14243b">TURKEY</text>
+      <text x="208" y="84" text-anchor="middle" font-size="14" font-weight="900" fill="#14243b">???</text>
+      <text x="140" y="28" text-anchor="middle" font-size="13" font-weight="900" fill="#14243b">3 GREAT CUISINES</text>`),
+    tr_ottoman: wrap("#e9f2f7", `
+      <rect x="65" y="76" width="150" height="52" fill="#e6d7b9" stroke="#7a603e" stroke-width="2"/>
+      <path d="M90,76 Q140,22 190,76 Z" fill="#3a6b8c"/>
+      <rect x="52" y="34" width="12" height="94" fill="#d4c09e"/>
+      <rect x="216" y="34" width="12" height="94" fill="#d4c09e"/>
+      <polygon points="58,18 66,34 50,34" fill="#3a6b8c"/><polygon points="222,18 230,34 214,34" fill="#3a6b8c"/>
+      <text x="140" y="144" text-anchor="middle" font-size="11" font-weight="900" fill="#14243b">PALACE KITCHENS</text>`),
+    tr_pork: wrap("#fdeaea", `
+      <circle cx="140" cy="76" r="46" fill="#fff" stroke="#b83232" stroke-width="6"/>
+      <ellipse cx="140" cy="78" rx="28" ry="18" fill="#f7a8b8"/>
+      <circle cx="122" cy="72" r="3" fill="#14243b"/><circle cx="158" cy="72" r="3" fill="#14243b"/>
+      <line x1="108" y1="44" x2="172" y2="108" stroke="#b83232" stroke-width="7"/>
+      <text x="140" y="140" text-anchor="middle" font-size="12" font-weight="900" fill="#b83232">NOT EATEN IN TURKEY</text>`),
+    tr_hosp: wrap("#fef5e7", `
+      <rect x="60" y="88" width="160" height="30" rx="6" fill="#8b5a2b"/>
+      <circle cx="100" cy="74" r="14" fill="#d4a64a"/><circle cx="140" cy="70" r="16" fill="#b83232"/><circle cx="180" cy="74" r="14" fill="#1f7a4c"/>
+      <text x="140" y="34" text-anchor="middle" font-size="13" font-weight="900" fill="#8b5a2b">WELCOME, GUEST!</text>`),
+
+    // 6. Egypt
+    eg_month: wrap("#1b2a47", `
+      <path d="M128,36 A36,36 0 1,0 162,92 A28,28 0 1,1 128,36 Z" fill="#f2cf7e"/>
+      <text x="140" y="128" text-anchor="middle" font-size="13" font-weight="900" fill="#f2cf7e">ISLAMIC CALENDAR</text>`),
+    eg_sunset: wrap("#f7b267", `
+      <rect x="0" y="96" width="280" height="54" fill="#d68c45"/>
+      <circle cx="140" cy="96" r="34" fill="#ff595e"/>
+      <polygon points="50,96 86,58 122,96" fill="#c98e46"/>
+      <polygon points="150,96 196,46 242,96" fill="#b57d36"/>
+      <text x="140" y="28" text-anchor="middle" font-size="13" font-weight="900" fill="#5e2a00">SUNRISE &rarr; ???</text>`),
+    eg_quran: wrap("#f2ead7", `
+      <rect x="78" y="34" width="124" height="84" rx="6" fill="#1f7a4c" stroke="#d4a64a" stroke-width="4"/>
+      <rect x="92" y="48" width="96" height="56" rx="3" fill="none" stroke="#f2cf7e" stroke-width="2"/>
+      <text x="140" y="82" text-anchor="middle" font-size="15" font-weight="900" fill="#f2cf7e">HOLY BOOK</text>`),
+    eg_dates: wrap("#f9efe4", `
+      <ellipse cx="140" cy="92" rx="74" ry="22" fill="#d4a64a" opacity="0.4"/>
+      <ellipse cx="105" cy="84" rx="16" ry="9" transform="rotate(-15 105 84)" fill="#703d1d"/>
+      <ellipse cx="140" cy="78" rx="16" ry="9" fill="#854a24"/>
+      <ellipse cx="175" cy="84" rx="16" ry="9" transform="rotate(15 175 84)" fill="#5c3015"/>
+      <text x="140" y="30" text-anchor="middle" font-size="13" font-weight="900" fill="#5c3015">IFTAR FIRST BITE</text>`),
+
+    // 7. Kenya
+    ke_pesa: wrap("#e5f5ea", `
+      <rect x="104" y="22" width="72" height="110" rx="12" fill="#14243b" stroke="#1f7a4c" stroke-width="3"/>
+      <rect x="112" y="34" width="56" height="76" rx="4" fill="#1f7a4c"/>
+      <text x="140" y="68" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">m-PESA</text>
+      <text x="140" y="88" text-anchor="middle" font-size="18" font-weight="900" fill="#f2cf7e">$</text>`),
+    ke_70: wrap("#f0f5f8", `
+      <circle cx="140" cy="75" r="46" fill="#d8e3ea"/>
+      <path d="M140,75 L140,29 A46,46 0 1,1 98,92 Z" fill="#1f7a4c"/>
+      <text x="140" y="80" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">70%</text>
+      <text x="140" y="138" text-anchor="middle" font-size="12" font-weight="900" fill="#14243b">POPULATION USING MOBILE MONEY</text>`),
+    ke_solar: wrap("#e3f2fd", `
+      <circle cx="72" cy="40" r="22" fill="#f59e0b"/>
+      <polygon points="105,108 135,58 225,58 195,108" fill="#1e3a8a" stroke="#fff" stroke-width="2"/>
+      <line x1="120" y1="83" x2="210" y2="83" stroke="#93c5fd" stroke-width="2"/>
+      <line x1="165" y1="58" x2="150" y2="108" stroke="#93c5fd" stroke-width="2"/>
+      <text x="140" y="136" text-anchor="middle" font-size="12" font-weight="900" fill="#1e3a8a">CLEAN CHARGING POWER</text>`),
+    ke_pin: wrap("#f7f4eb", `
+      <rect x="64" y="42" width="152" height="66" rx="12" fill="#14243b" stroke="#d4a64a" stroke-width="3"/>
+      <text x="140" y="84" text-anchor="middle" font-size="26" font-weight="900" fill="#f2cf7e" letter-spacing="6">* * * *</text>
+      <text x="140" y="132" text-anchor="middle" font-size="12" font-weight="900" fill="#14243b">SECRET CODE</text>`),
+
+    // 8. Russia
+    ru_orth: wrap("#edf2f8", `
+      <rect x="134" y="26" width="12" height="96" fill="#d4a64a"/>
+      <rect x="108" y="48" width="64" height="11" fill="#d4a64a"/>
+      <rect x="118" y="86" width="44" height="9" transform="rotate(-14 140 90)" fill="#d4a64a"/>
+      <text x="140" y="140" text-anchor="middle" font-size="12" font-weight="900" fill="#14243b">RUSSIAN CHURCH SECT</text>`),
+    ru_flame: wrap("#fff3e6", `
+      <path d="M140,22 Q178,74 140,94 Q102,74 140,22 Z" fill="#f59e0b"/>
+      <path d="M140,42 Q158,76 140,90 Q122,76 140,42 Z" fill="#fef08a"/>
+      <rect x="128" y="94" width="24" height="36" fill="#fffdf7" stroke="#c9ba9b" stroke-width="2"/>
+      <text x="140" y="144" text-anchor="middle" font-size="11" font-weight="900" fill="#8c4f0a">CANDLE ???</text>`),
+    ru_domes: wrap("#d9eaf7", `
+      <rect x="44" y="92" width="192" height="44" fill="#c94a38"/>
+      <path d="M62,92 Q78,52 94,92 Z" fill="#1f7a4c"/>
+      <path d="M104,92 Q122,42 140,92 Z" fill="#d4a64a"/>
+      <path d="M140,92 Q158,42 176,92 Z" fill="#2c6eb0"/>
+      <path d="M186,92 Q202,52 218,92 Z" fill="#b83232"/>
+      <text x="140" y="28" text-anchor="middle" font-size="13" font-weight="900" fill="#14243b">SAINT BASIL'S: 9 DOMES</text>`),
+    ru_colors: wrap("#f0f4f8", `
+      <circle cx="88" cy="74" r="28" fill="#d4a64a"/>
+      <circle cx="140" cy="74" r="28" fill="#2563eb"/>
+      <circle cx="192" cy="74" r="28" fill="#b83232"/>
+      <text x="88" y="122" text-anchor="middle" font-size="11" font-weight="900" fill="#8c621d">HEAVEN</text>
+      <text x="140" y="122" text-anchor="middle" font-size="11" font-weight="900" fill="#1e40af">HOLY MOTHER</text>
+      <text x="192" y="122" text-anchor="middle" font-size="11" font-weight="900" fill="#b83232">CHRIST</text>`),
+
+    // 9. United Kingdom
+    uk_rugby: wrap("#e4f0e4", `
+      <rect x="0" y="98" width="280" height="52" fill="#2e7d32"/>
+      <rect x="52" y="48" width="176" height="50" fill="#a67c52"/>
+      <polygon points="46,48 140,18 234,48" fill="#5d4037"/>
+      <ellipse cx="140" cy="122" rx="22" ry="12" transform="rotate(-18 140 122)" fill="#795548" stroke="#fff" stroke-width="2"/>
+      <text x="140" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">450-YEAR-OLD SCHOOL</text>`),
+    uk_coed: wrap("#eef2f7", `
+      <circle cx="105" cy="60" r="18" fill="#2563eb"/>
+      <rect x="85" y="82" width="40" height="42" rx="8" fill="#2563eb"/>
+      <circle cx="175" cy="60" r="18" fill="#d946ef"/>
+      <rect x="155" y="82" width="40" height="42" rx="8" fill="#d946ef"/>
+      <text x="140" y="28" text-anchor="middle" font-size="13" font-weight="900" fill="#14243b">BOYS &amp; GIRLS</text>`),
+    uk_common: wrap("#f7ede2", `
+      <rect x="56" y="72" width="168" height="46" rx="10" fill="#8b3232"/>
+      <rect x="46" y="84" width="20" height="36" rx="6" fill="#6b2121"/>
+      <rect x="214" y="84" width="20" height="36" rx="6" fill="#6b2121"/>
+      <rect x="74" y="100" width="132" height="12" rx="4" fill="#b84a4a"/>
+      <text x="140" y="42" text-anchor="middle" font-size="13" font-weight="900" fill="#5e2a00">HOUSE ___ ROOM</text>`),
+    uk_curfew: wrap("#1f2937", `
+      <circle cx="140" cy="72" r="46" fill="#fffdf7" stroke="#d4a64a" stroke-width="5"/>
+      <line x1="140" y1="72" x2="140" y2="44" stroke="#14243b" stroke-width="4" stroke-linecap="round"/>
+      <line x1="140" y1="72" x2="168" y2="72" stroke="#b83232" stroke-width="3.5" stroke-linecap="round"/>
+      <text x="140" y="138" text-anchor="middle" font-size="12" font-weight="900" fill="#f2cf7e">STRICT RULES &amp; TIME</text>`),
+
+    // 10. Iceland
+    is_sulfur: wrap("#e8f4f8", `
+      <rect x="112" y="28" width="56" height="14" rx="4" fill="#64748b"/>
+      <line x1="120" y1="48" x2="112" y2="110" stroke="#38bdf8" stroke-width="3" stroke-dasharray="5 5"/>
+      <line x1="140" y1="48" x2="140" y2="114" stroke="#38bdf8" stroke-width="3" stroke-dasharray="5 5"/>
+      <line x1="160" y1="48" x2="168" y2="110" stroke="#38bdf8" stroke-width="3" stroke-dasharray="5 5"/>
+      <text x="140" y="136" text-anchor="middle" font-size="12" font-weight="900" fill="#0f766e">HOT SPRING SMELL</text>`),
+    is_geo: wrap("#f4ede4", `
+      <polygon points="75,112 140,34 205,112" fill="#57534e"/>
+      <polygon points="122,56 140,34 158,56" fill="#ef4444"/>
+      <path d="M110,126 Q140,104 170,126" fill="none" stroke="#f97316" stroke-width="5"/>
+      <text x="140" y="24" text-anchor="middle" font-size="12" font-weight="900" fill="#9a3412">EARTH HEAT = 30% POWER</text>`),
+    is_co2: wrap("#e6f6ec", `
+      <circle cx="140" cy="72" r="42" fill="#22c55e" opacity="0.22"/>
+      <text x="140" y="78" text-anchor="middle" font-size="24" font-weight="900" fill="#15803d">CO&#8322;</text>
+      <text x="140" y="134" text-anchor="middle" font-size="12" font-weight="900" fill="#15803d">VERY LOW EMISSIONS</text>`),
+    is_spa: wrap("#d2f0fa", `
+      <ellipse cx="140" cy="96" rx="108" ry="32" fill="#67e8f9" stroke="#0e7490" stroke-width="3"/>
+      <path d="M98,66 Q106,46 98,32" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <path d="M140,62 Q148,42 140,28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <path d="M182,66 Q190,46 182,32" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <text x="140" y="102" text-anchor="middle" font-size="13" font-weight="900" fill="#0e7490">BLUE LAGOON</text>`),
+
+    // 11. Brazil
+    br_torii: wrap("#f2f6eb", `
+      <rect x="64" y="34" width="152" height="14" rx="3" fill="#c81e1e"/>
+      <rect x="78" y="54" width="124" height="10" fill="#c81e1e"/>
+      <rect x="92" y="42" width="14" height="84" fill="#c81e1e"/>
+      <rect x="174" y="42" width="14" height="84" fill="#c81e1e"/>
+      <text x="140" y="142" text-anchor="middle" font-size="11" font-weight="900" fill="#166534">SAO PAULO JAPANTOWN</text>`),
+    br_ship: wrap("#dbeafe", `
+      <rect x="0" y="104" width="280" height="46" fill="#2563eb"/>
+      <polygon points="58,104 222,104 202,78 78,78" fill="#1e293b"/>
+      <rect x="108" y="56" width="64" height="22" fill="#f8fafc"/>
+      <rect x="128" y="34" width="16" height="22" fill="#b83232"/>
+      <text x="140" y="24" text-anchor="middle" font-size="12" font-weight="900" fill="#1e3a8a">KASATO-MARU SHIP</text>`),
+    br_coffee: wrap("#f3ebe1", `
+      <ellipse cx="140" cy="80" rx="52" ry="30" fill="#166534"/>
+      <circle cx="118" cy="76" r="8" fill="#b91c1c"/>
+      <circle cx="144" cy="68" r="8" fill="#b91c1c"/>
+      <circle cx="162" cy="86" r="8" fill="#b91c1c"/>
+      <text x="140" y="136" text-anchor="middle" font-size="12" font-weight="900" fill="#5c3015">HARD-WORKING FARMERS</text>`),
+    br_19m: wrap("#dcfce7", `
+      <circle cx="96" cy="70" r="18" fill="#16a34a"/>
+      <circle cx="140" cy="62" r="22" fill="#eab308"/>
+      <circle cx="184" cy="70" r="18" fill="#1d4ed8"/>
+      <text x="140" y="122" text-anchor="middle" font-size="13" font-weight="900" fill="#14532d">JAPANESE DESCENT</text>`),
+
+    // 12. Mexico
+    mx_date: wrap("#f9edf7", `
+      <rect x="78" y="28" width="124" height="96" rx="8" fill="#fff" stroke="#9333ea" stroke-width="3"/>
+      <rect x="78" y="28" width="124" height="28" rx="6" fill="#9333ea"/>
+      <text x="140" y="47" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">OCT 31 – ???</text>
+      <text x="140" y="96" text-anchor="middle" font-size="34" font-weight="900" fill="#9333ea">2</text>`),
+    mx_altar: wrap("#3b1d5e", `
+      <rect x="64" y="88" width="152" height="36" fill="#f97316"/>
+      <rect x="88" y="64" width="104" height="24" fill="#fb923c"/>
+      <rect x="116" y="34" width="48" height="30" fill="#fffdf7" stroke="#d4a64a" stroke-width="3"/>
+      <text x="140" y="142" text-anchor="middle" font-size="11" font-weight="900" fill="#fde047">OFFERING TABLE</text>`),
+    mx_marigold: wrap("#fff7ed", `
+      <circle cx="140" cy="74" r="38" fill="#f97316"/>
+      <circle cx="140" cy="74" r="24" fill="#fb923c"/>
+      <circle cx="140" cy="74" r="10" fill="#facc15"/>
+      <text x="140" y="136" text-anchor="middle" font-size="12" font-weight="900" fill="#c2410c">BRIGHT ORANGE FLOWERS</text>`),
+    mx_obon: wrap("#fef2f2", `
+      <circle cx="140" cy="70" r="38" fill="#fff" stroke="#14243b" stroke-width="3"/>
+      <circle cx="126" cy="64" r="8" fill="#14243b"/>
+      <circle cx="154" cy="64" r="8" fill="#14243b"/>
+      <rect x="128" y="86" width="24" height="10" rx="3" fill="#f97316"/>
+      <text x="140" y="134" text-anchor="middle" font-size="12" font-weight="900" fill="#b83232">LIVELY FESTIVAL</text>`),
+
+    // 13. U.S.A.
+    us_1776: wrap("#eff6ff", `
+      <rect x="52" y="30" width="176" height="90" fill="#b83232"/>
+      <rect x="52" y="45" width="176" height="15" fill="#fff"/>
+      <rect x="52" y="75" width="176" height="15" fill="#fff"/>
+      <rect x="52" y="105" width="176" height="15" fill="#fff"/>
+      <rect x="52" y="30" width="76" height="52" fill="#1e3a8a"/>
+      <text x="90" y="61" text-anchor="middle" font-size="15" font-weight="900" fill="#f2cf7e">13</text>
+      <text x="140" y="142" text-anchor="middle" font-size="12" font-weight="900" fill="#1e3a8a">INDEPENDENCE YEAR</text>`),
+    us_const: wrap("#f5efe0", `
+      <rect x="74" y="24" width="132" height="102" rx="6" fill="#fffdf7" stroke="#8c6d46" stroke-width="3"/>
+      <line x1="94" y1="54" x2="186" y2="54" stroke="#8c6d46" stroke-width="3"/>
+      <line x1="94" y1="74" x2="186" y2="74" stroke="#8c6d46" stroke-width="2"/>
+      <line x1="94" y1="92" x2="170" y2="92" stroke="#8c6d46" stroke-width="2"/>
+      <text x="140" y="44" text-anchor="middle" font-size="11" font-weight="900" fill="#14243b">U.S. LAW</text>`),
+    us_license: wrap("#e0f2fe", `
+      <rect x="56" y="32" width="168" height="90" rx="10" fill="#fff" stroke="#0369a1" stroke-width="3"/>
+      <rect x="72" y="48" width="46" height="52" rx="4" fill="#bae6fd"/>
+      <line x1="130" y1="60" x2="206" y2="60" stroke="#0369a1" stroke-width="4"/>
+      <line x1="130" y1="76" x2="196" y2="76" stroke="#64748b" stroke-width="3"/>
+      <line x1="130" y1="92" x2="180" y2="92" stroke="#64748b" stroke-width="3"/>
+      <text x="140" y="140" text-anchor="middle" font-size="12" font-weight="900" fill="#0369a1">STATE DRIVER'S LICENSE</text>`),
+    us_tax: wrap("#fefce8", `
+      <rect x="64" y="28" width="152" height="96" rx="8" fill="#fff" stroke="#ca8a04" stroke-width="3"/>
+      <text x="104" y="68" text-anchor="middle" font-size="14" font-weight="900" fill="#b83232">LA: 11%+</text>
+      <text x="176" y="68" text-anchor="middle" font-size="14" font-weight="900" fill="#1f7a4c">OR: 0%</text>
+      <line x1="140" y1="42" x2="140" y2="104" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 3"/>
+      <text x="140" y="106" text-anchor="middle" font-size="12" font-weight="900" fill="#854d0e">SALES TAX</text>`)
+  };
+
+  if (pics[picId]) return pics[picId];
+
+  // Clean parameterized fallback generator so every one of the 156 questions gets crisp, layered offline SVG art
+  const bg = bgOverride || "#e8f2f8";
+  const safeLabel = String(label || "TEXTBOOK CLUE").toUpperCase().replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  return wrap(bg, `
+    <defs>
+      <linearGradient id="cardSky" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>
+        <stop offset="100%" stop-color="${bg}" stop-opacity="0.2"/>
+      </linearGradient>
+    </defs>
+    <rect width="280" height="150" fill="url(#cardSky)"/>
+    <circle cx="38" cy="28" r="14" fill="#ffffff" opacity="0.5"/>
+    <circle cx="242" cy="36" r="18" fill="#ffffff" opacity="0.4"/>
+    <path d="M0,118 Q70,96 140,114 T280,108 L280,150 L0,150 Z" fill="#14243b" opacity="0.08"/>
+    <circle cx="140" cy="64" r="46" fill="rgba(20,36,59,0.08)"/>
+    <circle cx="140" cy="62" r="42" fill="#ffffff" stroke="#14243b" stroke-width="3"/>
+    <circle cx="140" cy="62" r="35" fill="none" stroke="#d4a64a" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="140" y="75" text-anchor="middle" font-size="38">${emoji || "&#127757;"}</text>
+    <rect x="24" y="114" width="232" height="25" rx="12.5" fill="#14243b" stroke="#d4a64a" stroke-width="1.5"/>
+    <text x="140" y="130" text-anchor="middle" font-size="11.2" font-weight="900" fill="#f2cf7e" letter-spacing="0.9">${safeLabel}</text>
+  `);
+}
+
+// ====== 13 COUNTRIES DATA (EXACTLY 12 QUESTIONS EACH = 156 TOTAL) ======
+const STATIONS = [
+  {
+    id: "China", num: 1, unit: "Unit 1", topic: "Food Culture in China", pages: "pp. 2–3",
+    x: 912, y: 214, lx: 0, ly: -22, emblem: "&#129375;", stampStyle: "",
+    questions: [
+      { pic: "cn_mapo", q: "Mapo tofu is originally a famous dish from ___.", ja: "麻婆豆腐はもともと＿＿＿の有名な料理です。", c: "Sichuan", o: ["Sichuan", "Shanghai", "Beijing", "Canton"], w: "Sichuan", e: "p.2 Naoto's Diary" },
+      { pic: "cn_yumcha", q: "___ is a Cantonese tradition of enjoying Chinese tea and dim sum together.", ja: "＿＿＿は、中国茶と点心を一緒に楽しむ広東の伝統です。", c: "Yum cha", o: ["Yum cha", "Peking duck", "Mapo tofu", "Chili"], w: "yum cha", e: "p.3 General Reading" },
+      { pic: "cn_wheat", q: "The staple food in southern China is rice, while northern people mainly eat foods made from ___.", ja: "中国南部の主食は米ですが、北部の人々は主に＿＿＿から作られた食べ物を食べます。", c: "wheat", o: ["wheat", "corn", "beans", "potatoes"], w: "wheat", e: "p.3 Notes" },
+      { pic: "cn_dumpling", q: "Many families in the north eat dumplings on Chinese New Year's Eve because they are thought to bring ___.", ja: "北部の多くの家庭では旧正月の大晦日にギョーザを食べます。＿＿＿をもたらすと考えられているからです。", c: "wealth", o: ["wealth", "rain", "spice", "snow"], w: "wealth", e: "p.3 Notes" },
+      { pic: "cn_duck", label: "Beijing Famous Dish", bg: "#fff0e6", emoji: "&#129414;", q: "The capital city famous for Peking duck is ___.", ja: "北京ダックで有名な中国の首都は＿＿＿です。", c: "Beijing", o: ["Beijing", "Shanghai", "Sichuan", "Hong Kong"], w: "Peking duck", e: "p.3 General Reading" },
+      { pic: "cn_crab", label: "Autumn Delicacy", bg: "#fdeee8", emoji: "&#129408;", q: "Shanghai is famous for its autumn delicacy, Shanghai hairy ___.", ja: "上海は秋の味覚、上海＿＿＿で有名です。", c: "crab", o: ["crab", "duck", "tofu", "noodles"], w: "hairy crab", e: "p.3 General Reading" },
+      { pic: "cn_pepper", label: "Spicy & Numbing", bg: "#fdeaea", emoji: "&#127798;", q: "Sichuan cuisine is famous for being hot and spicy, using chili and Sichuan ___.", ja: "四川料理は唐辛子と花椒（四川＿＿＿）を使った辛さで有名です。", c: "pepper", o: ["pepper", "sugar", "salt", "vinegar"], w: "Sichuan pepper", e: "p.2–3 Notes" },
+      { pic: "cn_dimsum", label: "Small Bite Dishes", bg: "#f4f7ec", emoji: "&#129375;", q: "During yum cha, people drink tea and eat small dishes called ___.", ja: "飲茶ではお茶を飲みながら＿＿＿と呼ばれる小さな料理を食べます。", c: "dim sum", o: ["dim sum", "pilaf", "manti", "dates"], w: "dim sum", e: "p.3 General Reading" },
+      { pic: "cn_canton", label: "Southern Tradition", bg: "#e8f5ee", emoji: "&#127861;", q: "Yum cha originated as a traditional custom of ___ cuisine.", ja: "飲茶は＿＿＿料理の伝統的な習慣として始まりました。", c: "Cantonese", o: ["Cantonese", "Sichuan", "Beijing", "Turkish"], w: "Cantonese", e: "p.3 Notes" },
+      { pic: "cn_rice", label: "Southern Staple", bg: "#f7f3e4", emoji: "&#127834;", q: "The main staple food in southern China is ___.", ja: "中国南部の主な主食は＿＿＿です。", c: "rice", o: ["rice", "wheat", "corn", "barley"], w: "staple food", e: "p.3 Notes" },
+      { pic: "cn_shanghai", label: "Eastern Port City", bg: "#e8f0f8", emoji: "&#127961;", q: "Which major city is on China's eastern coast and known for hairy crab?", ja: "中国の東海岸にあり、上海ガニで知られる大都市はどこですか？", c: "Shanghai", o: ["Shanghai", "Beijing", "Sichuan", "Lhasa"], w: "Shanghai", e: "p.3 General Reading" },
+      { pic: "cn_ny", label: "Chinese New Year", bg: "#fdeaea", emoji: "&#127982;", q: "Dumplings are shaped like old Chinese money and are eaten on New Year's ___.", ja: "ギョーザは昔の中国のお金の形に似ており、大晦日（New Year's ___）に食べられます。", c: "Eve", o: ["Eve", "Morning", "Noon", "Week"], w: "New Year's Eve", e: "p.3 Notes" }
+    ]
+  },
+  {
+    id: "Singapore", num: 2, unit: "Unit 2", topic: "Multiethnic Singapore", pages: "pp. 4–5",
+    x: 896, y: 332, lx: 0, ly: -22, emblem: "&#127750;", stampStyle: "alt",
+    questions: [
+      { pic: "sg_equator", q: "Singapore is a small island country just north of the ___.", ja: "シンガポールは＿＿＿のすぐ北にある小さな島国です。", c: "equator", o: ["equator", "Himalayas", "arctic", "continent"], w: "equator", e: "p.5 General Reading" },
+      { pic: "sg_lang", q: "Singapore has four official languages: English, Chinese, Malay, and ___.", ja: "シンガポールの4つの公用語は、英語、中国語、マレー語、＿＿＿語です。", c: "Tamil", o: ["Tamil", "Hindi", "Arabic", "Spanish"], w: "Tamil", e: "p.4–5 Notes" },
+      { pic: "sg_school", q: "Children are taught in English and learn their mother ___ at school.", ja: "子どもたちは英語で授業を受け、学校で自分の母＿＿＿を学びます。", c: "tongue", o: ["tongue", "banknote", "temple", "ward"], w: "mother tongue", e: "p.5 Notes" },
+      { pic: "sg_note", q: "On Singapore's ___, the word 'Singapore' is written in four languages.", ja: "シンガポールの＿＿＿には、「Singapore」という言葉が4つの言語で書かれています。", c: "banknotes", o: ["banknotes", "stamps", "phones", "books"], w: "banknote", e: "p.5 Notes" },
+      { pic: "sg_pop", label: "Total Population", bg: "#e8f3fa", emoji: "&#128101;", q: "Singapore's population is about ___ million people.", ja: "シンガポールの人口は約＿＿＿百万人です。", c: "5.6", o: ["5.6", "1.2", "12.5", "30"], w: "population", e: "p.5 General Reading" },
+      { pic: "sg_size", label: "Country Area", bg: "#eef5eb", emoji: "&#128506;", q: "The land area of Singapore is slightly larger than Tokyo's ___ wards.", ja: "シンガポールの面積は東京＿＿＿区より少し広いくらいです。", c: "23", o: ["23", "5", "50", "100"], w: "ward", e: "p.5 General Reading" },
+      { pic: "sg_port", label: "British Trade Port", bg: "#e6f2f5", emoji: "&#128674;", q: "In the 19th century, the British made Singapore a free trade ___.", ja: "19世紀、イギリスはシンガポールを自由貿易＿＿＿にしました。", c: "port", o: ["port", "farm", "desert", "school"], w: "free trade port", e: "p.5 Notes" },
+      { pic: "sg_foreign", label: "International City", bg: "#f3eef8", emoji: "&#127758;", q: "About one-___ of Singapore's residents are foreigners.", ja: "シンガポール居住者の約＿＿＿分の1は外国人です。", c: "third", o: ["third", "half", "tenth", "fifth"], w: "resident", e: "p.5 General Reading" },
+      { pic: "sg_chinese", label: "Ethnic Groups", bg: "#fff0e6", emoji: "&#128106;", q: "About ___% of Singapore's citizens are ethnic Chinese.", ja: "シンガポール市民の約＿＿＿%が中華系です。", c: "74", o: ["74", "13", "9", "40"], w: "multiethnic", e: "p.5 Notes" },
+      { pic: "sg_malay", label: "Ethnic Diversity", bg: "#e8f6ee", emoji: "&#127775;", q: "After Chinese (74%), Malay citizens make up about ___% and Indian 9%.", ja: "中華系(74%)に続き、マレー系は約＿＿＿%、インド系は9%です。", c: "13", o: ["13", "35", "50", "2"], w: "Malay", e: "p.5 Notes" },
+      { pic: "sg_rel", label: "Religions Coexist", bg: "#fef8e4", emoji: "&#128332;", q: "Buddhist, Hindu, Islamic, and Christian temples and churches ___ peacefully.", ja: "仏教、ヒンドゥー教、イスラム教、キリスト教の寺院や教会が平和に＿＿＿しています。", c: "coexist", o: ["coexist", "disappear", "fight", "close"], w: "coexist", e: "p.5 Notes" },
+      { pic: "sg_hol", label: "National Holidays", bg: "#fdeef2", emoji: "&#127881;", q: "Each major ethnic group's festivals are celebrated as national ___.", ja: "各主要民族の祭りは国の＿＿＿として祝われます。", c: "holidays", o: ["holidays", "taxes", "curfews", "exams"], w: "harmony", e: "p.5 Notes" }
+    ]
+  },
+  {
+    id: "Australia", num: 3, unit: "Unit 3", topic: "Unique Australian English", pages: "pp. 6–7",
+    x: 998, y: 458, lx: 0, ly: -22, emblem: "&#129432;", stampStyle: "navy",
+    questions: [
+      { pic: "au_cozzie", q: "In Australian English, 'cozzie' is the word for '___'.", ja: "オーストラリア英語で 'cozzie' は「＿＿＿」という意味です。", c: "swimsuit", o: ["swimsuit", "breakfast", "barbecue", "surfboard"], w: "cozzie", e: "p.6 Naoto's Diary" },
+      { pic: "au_aboriginal", q: "___ people are the original inhabitants of the Australian continent.", ja: "＿＿＿の人々はオーストラリア大陸の先住民です。", c: "Aboriginal", o: ["Aboriginal", "British", "Irish", "Masai"], w: "Aboriginal", e: "p.7 Notes" },
+      { pic: "au_eye", q: "Many Australians pronounce the letter 'a' as '___', so 'today' sounds like 'to die'.", ja: "多くのオーストラリア人は文字 'a' を「＿＿＿」のように発音します。", c: "eye", o: ["eye", "oh", "ee", "oo"], w: "pronunciation", e: "p.7 General Reading" },
+      { pic: "au_brekky", q: "The shortened word 'brekky' means '___', and 'No worries' means 'No problem'.", ja: "短縮語 'brekky' は「＿＿＿」を意味します。", c: "breakfast", o: ["breakfast", "barbecue", "beach", "bridge"], w: "shorten", e: "p.7 General Reading" },
+      { pic: "au_sydney", label: "Bondi Beach", bg: "#dff2fc", emoji: "&#127940;", q: "Bondi Beach is one of the most famous beaches in ___.", ja: "ボンダイビーチは＿＿＿で最も有名なビーチの一つです。", c: "Sydney", o: ["Sydney", "London", "Tokyo", "Cairo"], w: "Bondi Beach", e: "p.6 Naoto's Diary" },
+      { pic: "au_60k", label: "Ancient History", bg: "#fbe8d6", emoji: "&#129683;", q: "Aboriginal people have lived in Australia for over ___ years.", ja: "アボリジニの人々は＿＿＿年以上オーストラリアに住んでいます。", c: "60,000", o: ["60,000", "200", "1,000", "5,000"], w: "inhabitants", e: "p.7 Notes" },
+      { pic: "au_brit", label: "Late 18th Century", bg: "#e8eef5", emoji: "&#128674;", q: "In the late 18th century, settlers arrived from ___.", ja: "18世紀後半、＿＿＿から移住者が到着しました。", c: "Britain", o: ["Britain", "Brazil", "Egypt", "Russia"], w: "settler", e: "p.7 Notes" },
+      { pic: "au_imm", label: "Multicultural", bg: "#f4eef8", emoji: "&#127757;", q: "Later, many ___ from all over the world came to live in Australia.", ja: "その後、世界中から多くの＿＿＿がオーストラリアに住むようになりました。", c: "immigrants", o: ["immigrants", "priests", "chefs", "monks"], w: "immigrant", e: "p.7 Notes" },
+      { pic: "au_late", label: "Aussie Accent", bg: "#e8f2fa", emoji: "&#128483;", q: "With the Australian accent, the word 'late' can sound like '___'.", ja: "オーストラリア英語のなまりでは 'late' が「＿＿＿」のように聞こえることがあります。", c: "light", o: ["light", "lot", "let", "left"], w: "accent", e: "p.7 General Reading" },
+      { pic: "au_barbie", label: "Outdoor Cooking", bg: "#fff0e0", emoji: "&#128293;", q: "In Australia, 'barbie' is the shortened word for '___'.", ja: "オーストラリアで 'barbie' は「＿＿＿」の短縮語です。", c: "barbecue", o: ["barbecue", "bakery", "barber", "banana"], w: "barbie", e: "p.7 Notes" },
+      { pic: "au_gday", label: "Aussie Greeting", bg: "#e8f7ee", emoji: "&#128075;", q: "The friendly Australian greeting 'G'day' means '___'.", ja: "親しみやすいオーストラリアのあいさつ 'G'day' は「＿＿＿」という意味です。", c: "Hello", o: ["Hello", "Goodbye", "Sorry", "Thanks"], w: "G'day", e: "p.7 Notes" },
+      { pic: "au_koala", label: "Iconic Wildlife", bg: "#edf5e6", emoji: "&#128040;", q: "Which animal is native to Australia and famous for eating eucalyptus leaves?", ja: "オーストラリア固有でユーカリの葉を食べることで有名な動物は？", c: "koala", o: ["koala", "panda", "tiger", "camel"], w: "wildlife", e: "p.6–7" }
+    ]
+  },
+  {
+    id: "India", num: 4, unit: "Unit 4", topic: "The Ganges", pages: "pp. 8–9",
+    x: 798, y: 294, lx: 0, ly: -22, emblem: "&#128329;", stampStyle: "",
+    questions: [
+      { pic: "in_himalayas", q: "The Ganges flows from the ___ into the Bay of Bengal.", ja: "ガンジス川は＿＿＿山脈からベンガル湾へと流れ込みます。", c: "Himalayas", o: ["Himalayas", "Andes", "Alps", "Pyrenees"], w: "the Himalayas", e: "p.9 Notes" },
+      { pic: "in_hindu", q: "About 80% of India's 1.2 billion population are ___.", ja: "インドの12億の人口の約80%は＿＿＿教徒です。", c: "Hindus", o: ["Hindus", "Muslims", "Christians", "Buddhists"], w: "Hindu", e: "p.9 General Reading" },
+      { pic: "in_ghats", q: "People pray and bathe at stepped bathing places called ___.", ja: "人々は＿＿＿と呼ばれる階段状の沐浴場で祈り、沐浴します。", c: "ghats", o: ["ghats", "altars", "domes", "stalls"], w: "ghat", e: "p.8–9 Notes" },
+      { pic: "in_puja", q: "Every night, priests hold a ceremony called ___ with candles, incense, and flowers.", ja: "毎晩、僧侶たちはろうそくや香、花を使って＿＿＿という儀式を行います。", c: "Puja", o: ["Puja", "Ramadan", "Obon", "Yum cha"], w: "Puja", e: "p.9 General Reading" },
+      { pic: "in_boat", label: "Sunrise Cruise", bg: "#ffefd6", emoji: "&#128675;", q: "Tourists often watch the holy river during a sunrise ___ cruise.", ja: "観光客は日の出の＿＿＿クルーズで聖なる川をよく眺めます。", c: "boat", o: ["boat", "train", "bus", "air"], w: "cruise", e: "p.8 Naoto's Diary" },
+      { pic: "in_chai", label: "Sweet Spiced Tea", bg: "#f9ebdc", emoji: "&#9749;", q: "Naoto enjoyed drinking sweet Indian spiced tea called ___.", ja: "直人は＿＿＿と呼ばれる甘いインドのスパイスティーを楽しみました。", c: "chai", o: ["chai", "coffee", "juice", "soda"], w: "chai", e: "p.8 Naoto's Diary" },
+      { pic: "in_sins", label: "Holy River Belief", bg: "#e3f2fa", emoji: "&#128591;", q: "Hindus believe bathing in the Ganges washes away their ___.", ja: "ヒンドゥー教徒はガンジス川で沐浴すると＿＿＿が洗い流されると信じています。", c: "sins", o: ["sins", "clothes", "shoes", "money"], w: "holy river", e: "p.9 General Reading" },
+      { pic: "in_varanasi", label: "Sacred City", bg: "#fcecd8", emoji: "&#128329;", q: "The most famous holy city on the banks of the Ganges is ___.", ja: "ガンジス川沿いで最も有名な聖地は＿＿＿です。", c: "Varanasi", o: ["Varanasi", "Mumbai", "Delhi", "Cairo"], w: "Varanasi", e: "p.8–9" },
+      { pic: "in_80ghats", label: "Riverbank Steps", bg: "#f5e9d6", emoji: "&#129692;", q: "Along the river in Varanasi, there are more than ___ ghats.", ja: "バラナシの川沿いには＿＿＿以上のガートがあります。", c: "80", o: ["80", "5", "10", "20"], w: "ghat", e: "p.9 Notes" },
+      { pic: "in_incense", label: "Evening Offering", bg: "#2b2040", emoji: "&#128367;", q: "During Puja, priests use candles, flowers, and fragrant ___.", ja: "プージャでは僧侶がろうそく、花、そして香りのよい＿＿＿を使います。", c: "incense", o: ["incense", "sulfur", "pepper", "dates"], w: "incense", e: "p.9 General Reading" },
+      { pic: "in_daily", label: "Daily River Life", bg: "#e6f5ee", emoji: "&#129496;", q: "Besides praying, local people wash clothes, brush teeth, and practice ___ by the river.", ja: "祈りのほかにも、地元の人々は川辺で洗濯や歯磨き、＿＿＿をします。", c: "yoga", o: ["yoga", "rugby", "skiing", "diving"], w: "daily life", e: "p.9 Notes" },
+      { pic: "in_poll", label: "Clean Water Effort", bg: "#e0f2f1", emoji: "&#127754;", q: "India has taken measures to reduce water ___ in the Ganges.", ja: "インドはガンジス川の水質＿＿＿を減らす対策をとっています。", c: "pollution", o: ["pollution", "music", "tourism", "boats"], w: "water pollution", e: "p.9 Notes" }
+    ]
+  },
+  {
+    id: "Turkey", num: 5, unit: "Unit 5", topic: "Turkish Cuisine", pages: "pp. 12–13",
+    x: 644, y: 204, lx: 0, ly: -22, emblem: "&#9749;", stampStyle: "alt",
+    questions: [
+      { pic: "tr_three", q: "Turkish food is one of the three great cuisines, along with Chinese and ___.", ja: "トルコ料理は中華料理、＿＿＿料理と並ぶ世界三大料理の一つです。", c: "French", o: ["French", "Italian", "Indian", "Japanese"], w: "cuisine", e: "p.13 General Reading" },
+      { pic: "tr_ottoman", q: "Turkish food developed in the palace kitchens of the ___ Empire.", ja: "トルコ料理は＿＿＿帝国の宮廷の台所で発展しました。", c: "Ottoman", o: ["Ottoman", "Roman", "British", "Inca"], w: "the Ottoman Empire", e: "p.13 Notes" },
+      { pic: "tr_pork", q: "In Turkey, ___ is not eaten because most Turkish people are Muslim.", ja: "トルコでは多くの人がイスラム教徒のため、＿＿＿は食べられません。", c: "pork", o: ["pork", "lamb", "beef", "chicken"], w: "pork", e: "p.13 Notes" },
+      { pic: "tr_hosp", q: "Turkish people enjoy eating and like to offer ___ to guests.", ja: "トルコ人は食べることを楽しみ、客に＿＿＿をすることを好みます。", c: "hospitality", o: ["hospitality", "curfews", "licenses", "taxes"], w: "offer hospitality to", e: "p.13 Notes" },
+      { pic: "tr_manti", label: "Turkish Dumpling", bg: "#fff2e6", emoji: "&#129375;", q: "Small Turkish dumplings often served with yogurt are called ___.", ja: "ヨーグルトをかけて食べることが多いトルコの小さなギョーザは＿＿＿です。", c: "manti", o: ["manti", "pilaf", "kebab", "tofu"], w: "manti", e: "p.12 Naoto's Diary" },
+      { pic: "tr_pilaf", label: "Seasoned Rice Dish", bg: "#fdf5df", emoji: "&#127834;", q: "A famous Turkish rice dish cooked with butter and broth is ___.", ja: "バターとスープで炊いた有名なトルコの米料理は＿＿＿です。", c: "pilaf", o: ["pilaf", "ramen", "sushi", "toast"], w: "pilaf", e: "p.12 Naoto's Diary" },
+      { pic: "tr_balik", label: "Fish Sandwich", bg: "#e3f2fa", emoji: "&#129386;", q: "In Istanbul, grilled mackerel in bread is called balik ___.", ja: "イスタンブールでパンに焼いたサバを挟んだものはバルック・＿＿＿と呼ばれます。", c: "ekmek", o: ["ekmek", "tea", "soup", "salad"], w: "balik ekmek", e: "p.12 Naoto's Diary" },
+      { pic: "tr_tea", label: "Sweet Black Tea", bg: "#fbeaea", emoji: "&#127861;", q: "Turkish people love drinking hot, ___ tea in small tulip-shaped glasses.", ja: "トルコ人はチューリップ型の小さなグラスで熱い＿＿＿紅茶を飲むのが大好きです。", c: "sweet", o: ["sweet", "cold", "salty", "spicy"], w: "Turkish tea", e: "p.12–13" },
+      { pic: "tr_loc", label: "Crossroads", bg: "#eef2f8", emoji: "&#127757;", q: "Turkey sits right between Europe and ___.", ja: "トルコはヨーロッパと＿＿＿のちょうど間に位置しています。", c: "Asia", o: ["Asia", "Africa", "America", "Australia"], w: "location", e: "p.13 General Reading" },
+      { pic: "tr_chef", label: "Palace Kitchens", bg: "#f7efe0", emoji: "&#128104;&#8205;&#127859;", q: "In the Ottoman Empire, skilled ___ created hundreds of new recipes for the sultan.", ja: "オスマン帝国では熟練した＿＿＿たちがスルタンのために何百もの料理を作りました。", c: "chefs", o: ["chefs", "pilots", "farmers", "doctors"], w: "palace kitchen", e: "p.13 Notes" },
+      { pic: "tr_sea", label: "Surrounded by Sea", bg: "#d9eef8", emoji: "&#128031;", q: "Turkey has rich seafood because it is surrounded by water on ___ sides.", ja: "トルコは＿＿＿方を海に囲まれているため、魚介類が豊富です。", c: "three", o: ["three", "one", "two", "four"], w: "seafood", e: "p.13 Notes" },
+      { pic: "tr_yogurt", label: "Key Ingredients", bg: "#f3f7ee", emoji: "&#129371;", q: "Turkish cooking uses plenty of olive oil and ___.", ja: "トルコ料理ではオリーブオイルと＿＿＿をたっぷり使います。", c: "yogurt", o: ["yogurt", "soy sauce", "butter", "sugar"], w: "yogurt", e: "p.13 Notes" }
+    ]
+  },
+  {
+    id: "Egypt", num: 6, unit: "Unit 6", topic: "Ramadan", pages: "pp. 14–15",
+    x: 612, y: 268, lx: 0, ly: -22, emblem: "&#127769;", stampStyle: "navy",
+    questions: [
+      { pic: "eg_month", q: "Ramadan is the ___ month of the Islamic calendar.", ja: "ラマダンはイスラム暦の第＿＿＿月です。", c: "ninth", o: ["ninth", "first", "fifth", "twelfth"], w: "Ramadan", e: "p.15 General Reading" },
+      { pic: "eg_sunset", q: "During Ramadan, Muslims may not eat or drink from sunrise to ___.", ja: "ラマダンの間、イスラム教徒は日の出から＿＿＿まで飲食してはいけません。", c: "sunset", o: ["sunset", "noon", "midnight", "morning"], w: "sunset", e: "p.15 Notes" },
+      { pic: "eg_quran", q: "God revealed the ___ to the Prophet Muhammad during Ramadan.", ja: "ラマダンの間に神は預言者ムハンマドに＿＿＿を啓示しました。", c: "Quran", o: ["Quran", "Constitution", "Bible", "menu"], w: "reveal the Quran", e: "p.15 Notes" },
+      { pic: "eg_dates", q: "When the sun goes down, people first drink water and eat ___ before a meal.", ja: "日没後、人々は食事の前にまず水を飲み、＿＿＿を食べます。", c: "dates", o: ["dates", "pork", "skulls", "dumplings"], w: "date", e: "p.15 Notes" },
+      { pic: "eg_pyr", label: "Desert Landmarks", bg: "#f9ecd2", emoji: "&#128042;", q: "Visitors to Egypt often ride a camel near the famous ___.", ja: "エジプトの観光客は有名な＿＿＿の近くでラクダに乗ることが多いです。", c: "pyramids", o: ["pyramids", "ghats", "domes", "volcanoes"], w: "pyramid", e: "p.14 Naoto's Diary" },
+      { pic: "eg_cairo", label: "Capital of Egypt", bg: "#f5e6cf", emoji: "&#127963;", q: "The capital city of Egypt visited by Naoto is ___.", ja: "直人が訪れたエジプトの首都は＿＿＿です。", c: "Cairo", o: ["Cairo", "Istanbul", "Nairobi", "Beijing"], w: "Cairo", e: "p.14 Naoto's Diary" },
+      { pic: "eg_duties", label: "Five Pillars", bg: "#e8eef5", emoji: "&#128591;", q: "Fasting during Ramadan is one of the ___ duties of every Muslim.", ja: "ラマダン中の断食はすべてのイスラム教徒の＿＿＿つの義務の一つです。", c: "five", o: ["five", "two", "ten", "twelve"], w: "duty", e: "p.15 Notes" },
+      { pic: "eg_354", label: "Lunar Calendar", bg: "#1b2a47", emoji: "&#128197;", q: "The Islamic calendar has ___ days, so Ramadan starts 11 days earlier each year.", ja: "イスラム暦は＿＿＿日あるため、ラマダンは毎年11日早くなります。", c: "354", o: ["354", "365", "300", "400"], w: "Islamic calendar", e: "p.15 Notes" },
+      { pic: "eg_poor", label: "Empathy & Charity", bg: "#edf5ec", emoji: "&#129309;", q: "Fasting helps Muslims understand the suffering of ___ people.", ja: "断食はイスラム教徒が＿＿＿人々の苦しみを理解する助けになります。", c: "poor", o: ["poor", "rich", "tall", "young"], w: "charity", e: "p.15 Notes" },
+      { pic: "eg_lantern", label: "Night Decorations", bg: "#2b2442", emoji: "&#127982;", q: "During Ramadan nights, streets are decorated with colorful ___.", ja: "ラマダンの夜、通りはカラフルな＿＿＿で飾られます。", c: "lanterns", o: ["lanterns", "flags", "snowmen", "balloons"], w: "lantern", e: "p.15 Notes" },
+      { pic: "eg_eid", label: "End of Ramadan", bg: "#fff5e0", emoji: "&#127881;", q: "The big festival celebrating the end of Ramadan is called Eid al-___.", ja: "ラマダンの終わりを祝う大きな祭りはイード・アル＝＿＿＿と呼ばれます。", c: "Fitr", o: ["Fitr", "Adha", "Dead", "Tea"], w: "Eid al-Fitr", e: "p.15 Notes" },
+      { pic: "eg_gifts", label: "Festival Tradition", bg: "#fdeef2", emoji: "&#127873;", q: "At the end of Ramadan, families wear new clothes and exchange ___.", ja: "ラマダンの終わりに家族は新しい服を着て＿＿＿を交換します。", c: "gifts", o: ["gifts", "phones", "books", "tickets"], w: "exchange gifts", e: "p.15 Notes" }
+    ]
+  },
+  {
+    id: "Kenya", num: 7, unit: "Unit 7", topic: "Leading Mobile Money Country", pages: "pp. 16–17",
+    x: 636, y: 356, lx: 0, ly: -22, emblem: "&#128241;", stampStyle: "alt",
+    questions: [
+      { pic: "ke_pesa", q: "In 'm-PESA', the Swahili word 'pesa' means '___'.", ja: "「m-PESA」の 'pesa' はスワヒリ語で「＿＿＿」という意味です。", c: "money", o: ["money", "phone", "water", "livestock"], w: "Swahili", e: "p.16 Naoto's Diary" },
+      { pic: "ke_70", q: "Mobile money is now used by about ___ percent of Kenya's population.", ja: "モバイルマネーは現在、ケニアの人口の約＿＿＿%に利用されています。", c: "70", o: ["70", "10", "30", "99"], w: "population", e: "p.17 General Reading" },
+      { pic: "ke_solar", q: "Many people use ___ energy to charge their mobile phones.", ja: "多くの人が携帯電話を充電するために＿＿＿エネルギーを使います。", c: "solar", o: ["solar", "nuclear", "coal", "wind"], w: "charge", e: "p.17 General Reading" },
+      { pic: "ke_pin", q: "To send money, all you need is the recipient's phone number and your ___ code.", ja: "送金に必要なのは、受取人の電話番号と自分の＿＿＿コードだけです。", c: "PIN", o: ["PIN", "ZIP", "QR", "ID"], w: "PIN code", e: "p.17 Notes" },
+      { pic: "ke_masai", label: "Buying Livestock", bg: "#f4ede0", emoji: "&#128004;", q: "The Masai people even use mobile money to buy ___.", ja: "マサイ族の人々は＿＿＿を買うためにもモバイルマネーを使います。", c: "livestock", o: ["livestock", "snow", "boats", "planes"], w: "livestock", e: "p.16 Naoto's Diary" },
+      { pic: "ke_bills", label: "Everyday Payments", bg: "#e8f5ee", emoji: "&#129534;", q: "People use m-PESA to pay supermarket bills, utility bills, and school ___.", ja: "人々はスーパー、公共料金、そして学校の＿＿＿をm-PESAで支払います。", c: "tuition", o: ["tuition", "taxes", "curfews", "recipes"], w: "tuition", e: "p.17 General Reading" },
+      { pic: "ke_2007", label: "Safaricom Launch", bg: "#e6f2fa", emoji: "&#128241;", q: "Safaricom launched the m-PESA service in ___.", ja: "サファリコムは＿＿＿年にm-PESAサービスを開始しました。", c: "2007", o: ["2007", "1990", "1908", "2020"], w: "Safaricom", e: "p.17 Notes" },
+      { pic: "ke_nomad", label: "Nomadic Groups", bg: "#fbead6", emoji: "&#9978;", q: "Both the Masai and ___ are famous nomadic groups in Kenya.", ja: "マサイ族と＿＿＿族はどちらもケニアの有名な遊牧民です。", c: "Samburu", o: ["Samburu", "Aboriginal", "Ottoman", "British"], w: "nomadic", e: "p.17 Notes" },
+      { pic: "ke_land", label: "No Landlines", bg: "#f2f5f7", emoji: "&#128222;", q: "Mobile phones spread rapidly partly because many areas had no ___ phones.", ja: "携帯電話が急速に広まった理由の一つは、多くの地域に＿＿＿電話がなかったからです。", c: "landline", o: ["landline", "smart", "public", "pay"], w: "landline", e: "p.17 Notes" },
+      { pic: "ke_bank", label: "No Bank Accounts", bg: "#fef4e6", emoji: "&#127974;", q: "Before m-PESA, most Kenyans did not have bank ___.", ja: "m-PESA以前は、ほとんどのケニア人が銀行＿＿＿を持っていませんでした。", c: "accounts", o: ["accounts", "phones", "shoes", "maps"], w: "bank account", e: "p.17 Notes" },
+      { pic: "ke_agent", label: "Cash In & Out", bg: "#e8f5ee", emoji: "&#127978;", q: "Kenya has about ___ m-PESA agents—three times Japan's convenience stores.", ja: "ケニアには日本のコンビニの3倍にあたる約＿＿＿店のm-PESA代理店があります。", c: "200,000", o: ["200,000", "2,000", "50,000", "10,000"], w: "agent", e: "p.17 Notes" },
+      { pic: "ke_swahili", label: "East African Language", bg: "#eef2f8", emoji: "&#128483;", q: "What is the widely spoken language in Kenya where 'pesa' means money?", ja: "「pesa」がお金を意味する、ケニアで広く話されている言語は？", c: "Swahili", o: ["Swahili", "Tamil", "Malay", "Arabic"], w: "Swahili", e: "p.16 Naoto's Diary" }
+    ]
+  },
+  {
+    id: "Russia", num: 8, unit: "Unit 8", topic: "Onion Domes of Russia", pages: "pp. 18–19",
+    x: 734, y: 126, lx: 0, ly: -22, emblem: "&#127984;", stampStyle: "",
+    questions: [
+      { pic: "ru_orth", q: "The colorful churches belong to the Russian ___ Church.", ja: "カラフルな教会はロシア＿＿＿教に属しています。", c: "Orthodox", o: ["Orthodox", "Catholic", "Hindu", "Islamic"], w: "the Russian Orthodox Church", e: "p.19 Notes" },
+      { pic: "ru_flame", q: "The onion shape is meant to look like a candle ___.", ja: "玉ねぎの形は、ろうそくの＿＿＿のように見えるよう作られています。", c: "flame", o: ["flame", "box", "bell", "flower"], w: "candle flame", e: "p.19 Notes" },
+      { pic: "ru_domes", q: "Saint Basil's Cathedral in Moscow has ___ brightly colored domes.", ja: "モスクワの聖ワシリー寺院には鮮やかな色のドームが＿＿＿個あります。", c: "9", o: ["9", "3", "1", "22"], w: "Red Square", e: "p.18–19" },
+      { pic: "ru_colors", q: "Gold means the glory of Heaven and ___ means the Holy Mother.", ja: "金色は天国の栄光を意味し、＿＿＿色は聖母マリアを意味します。", c: "blue", o: ["blue", "green", "yellow", "white"], w: "the Holy Mother", e: "p.19 Notes" },
+      { pic: "ru_basil", label: "Moscow Landmark", bg: "#e8f0f8", emoji: "&#127984;", q: "The famous cathedral in Red Square is Saint ___'s Cathedral.", ja: "赤の広場にある有名な寺院は聖＿＿＿寺院です。", c: "Basil", o: ["Basil", "Paul", "Peter", "John"], w: "Saint Basil's Cathedral", e: "p.18 Naoto's Diary" },
+      { pic: "ru_fairy", label: "Storybook Look", bg: "#f6eef8", emoji: "&#129502;", q: "Naoto thought the colorful domes looked like a scene from a fairy ___ or Aladdin.", ja: "直人はカラフルなドームが＿＿＿話やアラジンの一場面のようだと思いました。", c: "tale", o: ["tale", "book", "news", "map"], w: "fairy tale", e: "p.18 Naoto's Diary" },
+      { pic: "ru_snow", label: "Winter Design", bg: "#e6f2fa", emoji: "&#10052;", q: "The steep onion shape helps keep heavy ___ from piling up.", ja: "急な玉ねぎ型のデザインは、重い＿＿＿が積もるのを防ぎます。", c: "snow", o: ["snow", "rain", "leaves", "sand"], w: "pile up", e: "p.19 Notes" },
+      { pic: "ru_1dome", label: "Number Symbolism", bg: "#fff5e0", emoji: "&#9757;", q: "In Russian church design, a single dome (1 dome) represents ___.", ja: "ロシア正教の教会建築で、1つのドームは＿＿＿を表します。", c: "Christ", o: ["Christ", "angels", "kings", "winter"], w: "symbol", e: "p.19 Notes" },
+      { pic: "ru_3domes", label: "Three Domes", bg: "#eef5ec", emoji: "&#10024;", q: "Three domes on a church symbolize the Holy ___.", ja: "教会の3つのドームは三位一体（Holy ___）を象徴しています。", c: "Trinity", o: ["Trinity", "Mother", "City", "River"], w: "Holy Trinity", e: "p.19 Notes" },
+      { pic: "ru_9angels", label: "Nine Domes", bg: "#f3eef8", emoji: "&#128124;", q: "Nine domes symbolize the nine ranks of ___.", ja: "9つのドームは9つの階級の＿＿＿を象徴しています。", c: "angels", o: ["angels", "saints", "stars", "kings"], w: "rank", e: "p.19 Notes" },
+      { pic: "ru_kizhi", label: "Wooden Church", bg: "#f5e9dc", emoji: "&#127963;", q: "The famous wooden church on Kizhi Island has ___ onion domes.", ja: "キジ島にある有名な木造教会には＿＿＿個の玉ねぎドームがあります。", c: "22", o: ["22", "9", "3", "5"], w: "Kizhi Island", e: "p.19 Notes" },
+      { pic: "ru_red", label: "Dome Color Meaning", bg: "#fdeaea", emoji: "&#128308;", q: "Red domes represent blood and ___.", ja: "赤いドームは血と＿＿＿を表しています。", c: "sufferings", o: ["sufferings", "wealth", "snow", "ocean"], w: "suffering", e: "p.19 Notes" }
+    ]
+  },
+  {
+    id: "United Kingdom", num: 9, unit: "Unit 9", topic: "British Boarding Schools", pages: "pp. 22–23",
+    x: 540, y: 152, lx: 8, ly: 29, emblem: "&#127979;", stampStyle: "navy",
+    questions: [
+      { pic: "uk_rugby", q: "Naoto visited ___ School, a boarding school founded over 450 years ago.", ja: "直人は450年以上前に創立された寄宿学校、＿＿＿校を訪れました。", c: "Rugby", o: ["Rugby", "Soccer", "Tennis", "Eton"], w: "boarding school", e: "p.22 Naoto's Diary" },
+      { pic: "uk_coed", q: "Hogwarts is a ___ boarding school for both boys and girls.", ja: "ホグワーツは男女＿＿＿の寄宿学校です。", c: "coeducational", o: ["coeducational", "separate", "nomadic", "volcanic"], w: "coeducational", e: "p.23 Notes" },
+      { pic: "uk_common", q: "Each boarding house has a ___ room where students gather and talk.", ja: "各寮には生徒が集まって話せる＿＿＿ルームがあります。", c: "common", o: ["common", "solar", "secret", "dining"], w: "common", e: "p.23 Notes" },
+      { pic: "uk_curfew", q: "Boarding houses often have strict ___ and rules.", ja: "寮には多くの場合、厳しい＿＿＿や規則があります。", c: "curfews", o: ["curfews", "taxes", "lanterns", "recipes"], w: "curfew", e: "p.23 Notes" },
+      { pic: "uk_ivy", label: "Historic Walls", bg: "#e8f5e9", emoji: "&#127807;", q: "The old brick buildings of Rugby School are covered with green ___.", ja: "ラグビー校の古いレンガ造りの建物は緑の＿＿＿で覆われています。", c: "ivy", o: ["ivy", "snow", "paint", "sand"], w: "ivy", e: "p.22 Naoto's Diary" },
+      { pic: "uk_harry", label: "Famous Story", bg: "#f3eef8", emoji: "&#129668;", q: "British boarding schools inspired Hogwarts in the ___ series.", ja: "イギリスの寄宿学校は＿＿＿シリーズのホグワーツのモデルになりました。", c: "Harry Potter", o: ["Harry Potter", "Star Wars", "Aladdin", "Narnia"], w: "Hogwarts", e: "p.23 General Reading" },
+      { pic: "uk_200", label: "Birth of Rugby", bg: "#e8f2e8", emoji: "&#127945;", q: "The sport of rugby started at Rugby School about ___ years ago.", ja: "ラグビーというスポーツは約＿＿＿年前にラグビー校で始まりました。", c: "200", o: ["200", "50", "450", "1,000"], w: "Rugby", e: "p.22–23" },
+      { pic: "uk_4houses", label: "Hogwarts Houses", bg: "#fef4e0", emoji: "&#128737;", q: "Students at Hogwarts are divided into ___ boarding houses.", ja: "ホグワーツの生徒は＿＿＿つの寮に分けられます。", c: "4", o: ["4", "2", "8", "12"], w: "boarding house", e: "p.23 Notes" },
+      { pic: "uk_1000", label: "Long Tradition", bg: "#f5efe2", emoji: "&#127984;", q: "Some British boarding school traditions are over ___ years old.", ja: "イギリスの寄宿学校の伝統の中には＿＿＿年以上の歴史があるものもあります。", c: "1,000", o: ["1,000", "50", "100", "200"], w: "tradition", e: "p.23 Notes" },
+      { pic: "uk_sep", label: "Boys & Girls Houses", bg: "#eef2f8", emoji: "&#127968;", q: "Even at coeducational schools, boys and girls live in ___ houses.", ja: "共学の学校でも、男子と女子は＿＿＿の寮に住んでいます。", c: "separate", o: ["separate", "same", "floating", "tiny"], w: "separate", e: "p.23 Notes" },
+      { pic: "uk_share", label: "Dorm Life", bg: "#f7ede2", emoji: "&#128719;", q: "Younger students often share bedrooms or live in ___ rooms.", ja: "低学年の生徒は部屋を共有したり、＿＿＿ルームで暮らしたりすることが多いです。", c: "twin", o: ["twin", "dark", "cold", "empty"], w: "share", e: "p.23 Notes" },
+      { pic: "uk_skills", label: "Growing Up", bg: "#e6f5ee", emoji: "&#129309;", q: "Boarding school life helps students build friendship, leadership, and ___ skills.", ja: "寄宿学校での生活は友情やリーダーシップ、そして＿＿＿スキルを育てます。", c: "social", o: ["social", "cooking", "driving", "flying"], w: "social skills", e: "p.23 Notes" }
+    ]
+  },
+  {
+    id: "Iceland", num: 10, unit: "Unit 10", topic: "Land of Fire and Ice", pages: "pp. 24–25",
+    x: 472, y: 104, lx: 0, ly: -22, emblem: "&#127755;", stampStyle: "alt",
+    questions: [
+      { pic: "is_sulfur", q: "In Reykjavik, the hot shower water smells like ___.", ja: "レイキャビクではお湯が＿＿＿のにおいがします。", c: "sulfur", o: ["sulfur", "chili", "coffee", "marigold"], w: "sulfur", e: "p.24 Naoto's Diary" },
+      { pic: "is_geo", q: "About 30% of Iceland's electricity comes from ___ energy.", ja: "アイスランドの電力の約30%は＿＿＿エネルギーからです。", c: "geothermal", o: ["geothermal", "coal", "oil", "nuclear"], w: "geothermal", e: "p.25 Notes" },
+      { pic: "is_co2", q: "Clean energy sources emit little carbon ___.", ja: "クリーンエネルギーは二酸化＿＿＿をほとんど排出しません。", c: "dioxide", o: ["dioxide", "sulfur", "oxygen", "smoke"], w: "carbon dioxide", e: "p.25 Notes" },
+      { pic: "is_spa", q: "The Blue Lagoon is the world's largest open-air ___.", ja: "ブルーラグーンは世界最大の露天＿＿＿です。", c: "spa", o: ["spa", "church", "port", "market"], w: "open-air spa", e: "p.25 Notes" },
+      { pic: "is_temp", label: "Cool Summer", bg: "#e3f2fa", emoji: "&#127777;", q: "When Naoto visited Reykjavik, the temperature was only ___ degrees.", ja: "直人がレイキャビクを訪れたとき、気温はたった＿＿＿度でした。", c: "8", o: ["8", "28", "18", "35"], w: "temperature", e: "p.24 Naoto's Diary" },
+      { pic: "is_volc", label: "Fire & Ice", bg: "#fdeee8", emoji: "&#127755;", q: "Iceland is a ___ island with many active hot springs.", ja: "アイスランドは多くの温泉がある＿＿＿島です。", c: "volcanic", o: ["volcanic", "tropical", "desert", "flat"], w: "volcanic", e: "p.25 General Reading" },
+      { pic: "is_ice", label: "Glaciers", bg: "#e6f4fa", emoji: "&#129482;", q: "About ___% of Iceland's land area is covered with ice.", ja: "アイスランドの国土の約＿＿＿%は氷で覆われています。", c: "10", o: ["10", "50", "80", "2"], w: "glacier", e: "p.25 Notes" },
+      { pic: "is_nuc", label: "No Nuclear Plants", bg: "#eef5ec", emoji: "&#9889;", q: "Iceland has NO ___ power plants at all.", ja: "アイスランドには＿＿＿発電所がまったくありません。", c: "nuclear", o: ["nuclear", "hydro", "geothermal", "clean"], w: "power plant", e: "p.25 Notes" },
+      { pic: "is_hydro", label: "Water Power", bg: "#dff2fa", emoji: "&#128167;", q: "About ___% of Iceland's electricity comes from water (hydroelectric) power.", ja: "アイスランドの電力の約＿＿＿%は水力発電からです。", c: "70", o: ["70", "30", "10", "5"], w: "hydroelectric", e: "p.25 Notes" },
+      { pic: "is_heat", label: "Heating Homes", bg: "#f4ede4", emoji: "&#127968;", q: "Houses in Iceland are heated using hot ___ water.", ja: "アイスランドの家は熱い＿＿＿水を使って暖房されています。", c: "underground", o: ["underground", "ocean", "rain", "cold"], w: "underground", e: "p.25 Notes" },
+      { pic: "is_svar", label: "Power Plant Spa", bg: "#d9f0fa", emoji: "&#127981;", q: "The Blue Lagoon uses warm water from the ___ power plant.", ja: "ブルーラグーンは＿＿＿発電所の温かいお湯を利用しています。", c: "Svartsengi", o: ["Svartsengi", "Reykjavik", "Tokyo", "Santos"], w: "Svartsengi", e: "p.25 Notes" },
+      { pic: "is_vis", label: "Popular Destination", bg: "#e8f4fa", emoji: "&#128101;", q: "About ___ people visit the Blue Lagoon every year.", ja: "毎年約＿＿＿人がブルーラグーンを訪れます。", c: "700,000", o: ["700,000", "7,000", "70,000", "7,000,000"], w: "visitor", e: "p.25 Notes" }
+    ]
+  },
+  {
+    id: "Brazil", num: 11, unit: "Unit 11", topic: "Japanese Immigrants to Brazil", pages: "pp. 26–27",
+    x: 312, y: 420, lx: 0, ly: -22, emblem: "&#9749;", stampStyle: "alt",
+    questions: [
+      { pic: "br_torii", q: "___ in Sao Paulo is the largest Japantown in the world.", ja: "サンパウロにある＿＿＿は世界最大の日本人街です。", c: "Liberdade", o: ["Liberdade", "Santos", "Cairo", "Varanasi"], w: "Liberdade", e: "p.26 Naoto's Diary" },
+      { pic: "br_ship", q: "In ___, the ship Kasato-maru carried the first 781 Japanese immigrants to Brazil.", ja: "＿＿＿年に笠戸丸が最初の781人の日本人移住者をブラジルへ運びました。", c: "1908", o: ["1908", "1776", "2007", "1945"], w: "the Port of Santos", e: "p.27 General Reading" },
+      { pic: "br_coffee", q: "Because they were ___ workers, they earned the trust of Brazilians.", ja: "彼らは＿＿＿な働き手だったため、ブラジル人の信頼を得ました。", c: "diligent", o: ["diligent", "spicy", "amusing", "volcanic"], w: "diligent", e: "p.27 Notes" },
+      { pic: "br_19m", q: "Today, about ___ million people of Japanese descent live in Brazil.", ja: "現在、約＿＿＿万人の日系人がブラジルに住んでいます。", c: "1.9", o: ["1.9", "0.5", "5.6", "12"], w: "Japanese descent", e: "p.27 Notes" },
+      { pic: "br_obanyaki", label: "Street Food", bg: "#fff0e0", emoji: "&#129374;", q: "In Liberdade, Naoto saw red torii gates and ate Japanese ___.", ja: "リベルダージで直人は赤い鳥居を見て日本の＿＿＿を食べました。", c: "obanyaki", o: ["obanyaki", "manti", "pilaf", "tofu"], w: "obanyaki", e: "p.26 Naoto's Diary" },
+      { pic: "br_santos", label: "Arrival Port", bg: "#e0f2fa", emoji: "&#9875;", q: "The Kasato-maru arrived at the Port of ___ in 1908.", ja: "笠戸丸は1908年に＿＿＿港に到着しました。", c: "Santos", o: ["Santos", "Sydney", "London", "Boston"], w: "the Port of Santos", e: "p.27 Notes" },
+      { pic: "br_781", label: "First Immigrants", bg: "#eef5ec", emoji: "&#128101;", q: "How many Japanese immigrants were on the very first ship, the Kasato-maru?", ja: "最初の船、笠戸丸には何人の日本人移住者が乗っていましたか？", c: "781", o: ["781", "100", "2,000", "50"], w: "immigrant", e: "p.27 General Reading" },
+      { pic: "br_farms", label: "Farm Work", bg: "#f3ebe1", emoji: "&#9749;", q: "The first Japanese immigrants worked hard on ___ farms.", ja: "最初の日本人移住者たちは＿＿＿農園で一生懸命働きました。", c: "coffee", o: ["coffee", "rice", "wheat", "tea"], w: "coffee farm", e: "p.27 General Reading" },
+      { pic: "br_ww2", label: "Staying Permanently", bg: "#f5efe0", emoji: "&#127968;", q: "After World War ___, many Japanese immigrants decided to stay in Brazil permanently.", ja: "第＿＿＿次世界大戦後、多くの日本人移住者がブラジルに永住することを決めました。", c: "II", o: ["II", "I", "III", "IV"], w: "permanently", e: "p.27 Notes" },
+      { pic: "br_law", label: "Careers & Success", bg: "#eef2f8", emoji: "&#9878;", q: "Today, Japanese Brazilians work as doctors, politicians, and ___.", ja: "現在、日系ブラジル人は医者、政治家、そして＿＿＿として活躍しています。", c: "lawyers", o: ["lawyers", "nomads", "priests", "chefs"], w: "lawyer", e: "p.27 Notes" },
+      { pic: "br_250k", label: "1908–1970s", bg: "#e8f5ee", emoji: "&#128674;", q: "Between 1908 and the 1970s, about ___ Japanese moved to Brazil.", ja: "1908年から1970年代にかけて、約＿＿＿人の日本人がブラジルへ移住しました。", c: "250,000", o: ["250,000", "25,000", "2,500", "5,000,000"], w: "immigrant", e: "p.27 Notes" },
+      { pic: "br_fav", label: "Positive Image", bg: "#fef8e4", emoji: "&#127775;", q: "Thanks to Japanese immigrants, Brazilians have a very ___ image of Japan.", ja: "日本人移住者のおかげで、ブラジル人は日本に対して非常に＿＿＿なイメージを持っています。", c: "favorable", o: ["favorable", "negative", "strange", "small"], w: "favorable", e: "p.27 Notes" }
+    ]
+  },
+  {
+    id: "Mexico", num: 12, unit: "Unit 12", topic: "Day of the Dead", pages: "pp. 28–29",
+    x: 184, y: 266, lx: 0, ly: -22, emblem: "&#128128;", stampStyle: "",
+    questions: [
+      { pic: "mx_date", q: "People celebrate the Day of the Dead from October 31 to ___ 2.", ja: "メキシコでは10月31日から＿＿＿月2日まで死者の日を祝います。", c: "November", o: ["November", "December", "August", "January"], w: "the Day of the Dead", e: "p.29 General Reading" },
+      { pic: "mx_altar", q: "People build ___ in their homes and cemeteries.", ja: "人々は家や墓地に＿＿＿を作ります。", c: "altars", o: ["altars", "ghats", "domes", "schools"], w: "altar", e: "p.29 Notes" },
+      { pic: "mx_marigold", q: "Bright, fragrant orange ___ help the dead return without getting lost.", ja: "オレンジ色の＿＿＿は死者が迷わず帰ってこられるよう助けます。", c: "marigolds", o: ["marigolds", "roses", "tulips", "lotuses"], w: "marigold", e: "p.29 Notes" },
+      { pic: "mx_obon", q: "The Day of the Dead is similar to ___ in Japan, but very lively.", ja: "死者の日は日本の＿＿＿に似ていますがとても陽気です。", c: "obon", o: ["obon", "hanami", "tanabata", "setsubun"], w: "lively", e: "p.29 Notes" },
+      { pic: "mx_souls", label: "Loved Ones Return", bg: "#f6eef8", emoji: "&#128123;", q: "Mexicans believe the ___ of dead loved ones return home during this holiday.", ja: "メキシコ人は亡くなった愛する人々の＿＿＿がこの休日に家に帰ると信じています。", c: "souls", o: ["souls", "pets", "cars", "books"], w: "soul", e: "p.29 General Reading" },
+      { pic: "mx_photos", label: "Altar Offerings", bg: "#3b1d5e", emoji: "&#128444;", q: "Families decorate altars with favorite foods, candles, and ___ of the dead.", ja: "家族は故人の好きな食べ物、ろうそく、そして＿＿＿で祭壇を飾ります。", c: "photos", o: ["photos", "shoes", "keys", "phones"], w: "altar", e: "p.29 Notes" },
+      { pic: "mx_bread", label: "Bone-Shaped Bread", bg: "#fff2e0", emoji: "&#127838;", q: "Special sweet bread shaped like bones is called ___ of the dead.", ja: "骨の形をした特別な甘いパンは「死者の＿＿＿」と呼ばれます。", c: "bread", o: ["bread", "rice", "soup", "tea"], w: "bread of the dead", e: "p.29 Notes" },
+      { pic: "mx_skull", label: "Sugar Skulls", bg: "#fdeef2", emoji: "&#128128;", q: "Colorful skull sweets represent both death and ___.", ja: "カラフルな頭蓋骨のお菓子は、死と＿＿＿の両方を表します。", c: "rebirth", o: ["rebirth", "fear", "sleep", "winter"], w: "rebirth", e: "p.29 Notes" },
+      { pic: "mx_dolls", label: "Skeleton Dolls", bg: "#fef8e0", emoji: "&#129460;", q: "Streets and shops are full of skeleton dolls and colorful paper ___.", ja: "通りやお店は骸骨の人形やカラフルな紙の＿＿＿でいっぱいです。", c: "flags", o: ["flags", "boats", "hats", "cups"], w: "skeleton", e: "p.29 Notes" },
+      { pic: "mx_parade", label: "Lively Parade", bg: "#f9edf7", emoji: "&#127882;", q: "People wear skeleton ___ and join lively parades in the streets.", ja: "人々は骸骨の＿＿＿を着て、陽気なパレードに参加します。", c: "costumes", o: ["costumes", "suits", "swimsuits", "aprons"], w: "costume", e: "p.29 Notes" },
+      { pic: "mx_band", label: "Music at Graves", bg: "#fff5e0", emoji: "&#127928;", q: "At cemeteries, ___ bands play cheerful songs by the graves.", ja: "墓地では＿＿＿バンドがお墓のそばで陽気な曲を演奏します。", c: "mariachi", o: ["mariachi", "rock", "jazz", "quiet"], w: "mariachi", e: "p.29 Notes" },
+      { pic: "mx_mix", label: "Two Traditions", bg: "#eef5ec", emoji: "&#127758;", q: "The Day of the Dead blends native Mexican culture with ___ traditions.", ja: "死者の日はメキシコ先住民の文化と＿＿＿の伝統が混ざり合ったものです。", c: "Catholic", o: ["Catholic", "Hindu", "Islamic", "Buddhist"], w: "tradition", e: "p.29 Notes" }
+    ]
+  },
+  {
+    id: "U.S.A.", num: 13, unit: "Unit 13", topic: "The U.S.A. and Its States", pages: "pp. 30–31",
+    x: 204, y: 174, lx: 0, ly: -22, emblem: "&#128509;", stampStyle: "navy",
+    questions: [
+      { pic: "us_1776", q: "The U.S.A. was born in ___ when 13 British colonies declared independence.", ja: "アメリカは13植民地が独立を宣言した＿＿＿年に誕生しました。", c: "1776", o: ["1776", "1868", "1905", "1908"], w: "declare independence", e: "p.31 Notes" },
+      { pic: "us_const", q: "The powers of the federal government are limited by the U.S. ___.", ja: "連邦政府の権限はアメリカ合衆国＿＿＿によって制限されています。", c: "Constitution", o: ["Constitution", "Calendar", "Menu", "Dictionary"], w: "the U.S. Constitution", e: "p.31 Notes" },
+      { pic: "us_license", q: "Each state issues its own driver's ___.", ja: "各州が独自の運転＿＿＿を発行しています。", c: "license", o: ["license", "passport", "banknote", "stamp"], w: "issue", e: "p.31 Notes" },
+      { pic: "us_tax", q: "Louisiana has sales tax over 11%, while ___ has no sales tax at all.", ja: "ルイジアナ州は売上税が11%超ですが、＿＿＿州は売上税がありません。", c: "Oregon", o: ["Oregon", "Texas", "Florida", "California"], w: "sales tax", e: "p.31 General Reading" },
+      { pic: "us_ports", label: "New Hampshire", bg: "#e8f2fa", emoji: "&#127963;", q: "Naoto visited ___ in New Hampshire to learn about history.", ja: "直人は歴史を学ぶためニューハンプシャー州の＿＿＿を訪れました。", c: "Portsmouth", o: ["Portsmouth", "Boston", "Oregon", "Seattle"], w: "Portsmouth", e: "p.30 Naoto's Diary" },
+      { pic: "us_1905", label: "Peace Treaty", bg: "#f5efe0", emoji: "&#128220;", q: "The peace treaty ending the Russo-Japanese War was signed in ___.", ja: "日露戦争を終わらせる講和条約は＿＿＿年に結ばれました。", c: "1905", o: ["1905", "1776", "1908", "2007"], w: "peace treaty", e: "p.30 Naoto's Diary" },
+      { pic: "us_nhma", label: "Border Tax Diff", bg: "#fefce8", emoji: "&#127991;", q: "New Hampshire has 0% sales tax, while neighboring Massachusetts has ___%.", ja: "ニューハンプシャー州の売上税は0%ですが、隣のマサチューセッツ州は＿＿＿%です。", c: "6.25", o: ["6.25", "0", "15", "20"], w: "sales tax", e: "p.30–31" },
+      { pic: "us_50", label: "50 States", bg: "#eef2f8", emoji: "&#127482;&#127480;", q: "All ___ U.S. states have their own state constitutions.", ja: "アメリカの全＿＿＿州が独自の州憲法を持っています。", c: "50", o: ["50", "13", "23", "47"], w: "state constitution", e: "p.31 Notes" },
+      { pic: "us_marr", label: "Age Laws", bg: "#fdeef2", emoji: "&#128141;", q: "Most states set the marriage age at 18, while Mississippi sets it at ___.", ja: "ほとんどの州で結婚可能年齢は18歳ですが、ミシシッピ州は＿＿＿歳です。", c: "21", o: ["21", "16", "18", "25"], w: "marriage age", e: "p.31 Notes" },
+      { pic: "us_gun", label: "State Regulations", bg: "#f2f4f7", emoji: "&#9878;", q: "Laws and ___ regulations differ greatly from state to state.", ja: "法律や＿＿＿の規制は州によって大きく異なります。", c: "gun", o: ["gun", "tea", "rice", "snow"], w: "regulation", e: "p.31 Notes" },
+      { pic: "us_nynj", label: "Clothes Tax", bg: "#e8f5ee", emoji: "&#128085;", q: "New York charges around 8% tax on clothes, while ___ charges 0%.", ja: "ニューヨーク州は衣類に約8%課税しますが、＿＿＿州は0%です。", c: "New Jersey", o: ["New Jersey", "Louisiana", "California", "Texas"], w: "sales tax", e: "p.31 Notes" },
+      { pic: "us_flag", label: "National Pride", bg: "#eff6ff", emoji: "&#127482;&#127480;", q: "Americans are proud of their country, their national ___, and their flag.", ja: "アメリカ人は自分の国、＿＿＿、そして国旗を誇りに思っています。", c: "anthem", o: ["anthem", "tax", "menu", "map"], w: "national anthem", e: "p.31 Notes" }
+    ]
+  }
+];
+
+// ====== STATE ======
+let showJA = false;
+let scale = 1;
+let cleared = {};
+let totalScore = 0;
+let activeStation = null;
+let qIdx = 0;
+let stationScore = 0;
+let answered = false;
+let qAnsweredMap = {};
+let qWrongCount = 0;
+let qHintUsed = false;
+
+// ====== OFFLINE TEXT-TO-SPEECH (window.speechSynthesis) ======
+function speakQuestion() {
+  if (!activeStation || !("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const q = activeStation.questions[qIdx];
+    const textToRead = answered
+      ? q.q.replace("___", q.c)
+      : q.q.replace("___", "blank");
+    const utter = new SpeechSynthesisUtterance(textToRead);
+    utter.lang = "en-US";
+    utter.rate = 0.85; // slightly slower for Pre-A1 high school learners
+    window.speechSynthesis.speak(utter);
+  } catch (e) {}
+}
+function stopSpeech() {
+  try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+}
+
+try {
+  cleared = JSON.parse(localStorage.getItem("ww_passport_v3") || "{}");
+  totalScore = parseInt(localStorage.getItem("ww_score_v3") || "0", 10) || 0;
+} catch (e) {}
+
+function saveState() {
+  try {
+    localStorage.setItem("ww_passport_v3", JSON.stringify(cleared));
+    localStorage.setItem("ww_score_v3", String(totalScore));
+  } catch (e) {}
+  updateHud();
+}
+function updateHud() {
+  const n = Object.keys(cleared).length;
+  document.getElementById("hud-stamps").textContent = `${n} / 13`;
+  document.getElementById("hud-score").textContent = totalScore;
+  document.getElementById("dock-count").textContent = n;
+  document.getElementById("booklet-count").textContent = n;
+}
+
+// ====== START SCREEN ======
+function openPassportAndStart() {
+  sfxClick();
+  document.getElementById("start-screen").classList.add("hidden-cover");
+  renderMap();
+}
+function jumpToMap() {
+  sfxClick();
+  document.getElementById("start-screen").classList.add("hidden-cover");
+  renderMap();
+}
+
+// ====== RENDER SVG WORLD MAP (STATIONARY ZERO-JITTER PINS) ======
+function renderMap() {
+  const pathsG = document.getElementById("flight-paths");
+  const pinsG = document.getElementById("map-pins");
+  pathsG.innerHTML = "";
+  pinsG.innerHTML = "";
+
+  for (let i = 0; i < STATIONS.length - 1; i++) {
+    const a = STATIONS[i];
+    const b = STATIONS[i + 1];
+    const mx = (a.x + b.x) / 2;
+    const my = Math.min(a.y, b.y) - Math.max(24, Math.abs(a.x - b.x) * 0.14);
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", `M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`);
+    path.setAttribute("class", "flight-arc" + (cleared[a.id] ? " lit" : ""));
+    pathsG.appendChild(path);
+  }
+
+  STATIONS.forEach(s => {
+    const isCleared = !!cleared[s.id];
+    const isActive = activeStation && activeStation.id === s.id;
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("class", `map-pin ${isCleared ? "cleared" : ""} ${isActive ? "active-stop" : ""}`);
+    g.setAttribute("transform", `translate(${s.x}, ${s.y})`);
+    g.setAttribute("tabindex", "0");
+    g.addEventListener("click", () => { sfxClick(); openStation(s.id); });
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sfxClick(); openStation(s.id); } });
+
+    // Large stationary invisible hit circle (r=28) so pin is always easy to click
+    const hit = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    hit.setAttribute("r", "28");
+    hit.setAttribute("class", "pin-hit");
+    g.appendChild(hit);
+
+    // Stationary outer halo revealed on hover (NO scale/transform)
+    const halo = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    halo.setAttribute("r", "21");
+    halo.setAttribute("class", "pin-halo");
+    g.appendChild(halo);
+
+    const body = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    body.setAttribute("r", "14");
+    body.setAttribute("class", "pin-body");
+    g.appendChild(body);
+
+    const num = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    num.setAttribute("class", "pin-num");
+    num.textContent = isCleared ? "✓" : s.num;
+    g.appendChild(num);
+
+    const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    lbl.setAttribute("x", s.lx);
+    lbl.setAttribute("y", s.ly);
+    lbl.setAttribute("class", "pin-label");
+    lbl.textContent = `${s.num}. ${s.id}`;
+    g.appendChild(lbl);
+
+    pinsG.appendChild(g);
+  });
+}
+
+// ====== STATION QUESTION CARD ======
+function openStation(id) {
+  activeStation = STATIONS.find(s => s.id === id);
+  if (!activeStation) return;
+  qIdx = 0;
+  stationScore = 0;
+  qAnsweredMap = {};
+  document.getElementById("passport-drawer").classList.remove("show");
+  document.getElementById("station-overlay").classList.remove("hidden");
+  renderMap();
+  renderStationQ();
+}
+function closeStation() {
+  sfxClick();
+  stopSpeech();
+  document.getElementById("station-overlay").classList.add("hidden");
+  activeStation = null;
+  renderMap();
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderStationQ() {
+  stopSpeech();
+  const q = activeStation.questions[qIdx];
+  const prev = qAnsweredMap[qIdx];
+  answered = !!prev;
+  qWrongCount = 0;
+  qHintUsed = false;
+
+  document.getElementById("sc-country").textContent = `${activeStation.unit}: ${activeStation.id}`;
+  document.getElementById("sc-topic").textContent = `${activeStation.topic} (${qIdx + 1} / ${activeStation.questions.length})`;
+  document.getElementById("sc-page").textContent = q.e || activeStation.pages;
+  document.getElementById("sc-vocab").textContent = q.w || "vocab";
+
+  // Update 12 progress dots for the active country
+  const dotsEl = document.getElementById("sc-dots");
+  dotsEl.innerHTML = "";
+  activeStation.questions.forEach((_, idx) => {
+    const d = document.createElement("span");
+    d.className = "sc-dot";
+    if (idx === qIdx) d.classList.add("current");
+    else if (qAnsweredMap[idx]) d.classList.add("done");
+    dotsEl.appendChild(d);
+  });
+
+  // Option A: Real online photos (Unsplash) mapped per country with crisp caption & guaranteed fallback
+  const COUNTRY_PHOTOS = {
+    "China": [
+      "https://images.unsplash.com/photo-1508804185872-d7badad00f7d?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1547981609-4b6bfe67ca0b?auto=format&fit=crop&w=900&q=80"
+    ],
+    "Singapore": [
+      "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1565967511849-76a60a516170?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1508964942454-1a56651d54ac?auto=format&fit=crop&w=900&q=80"
+    ],
+    "Australia": [
+      "https://images.unsplash.com/photo-1523482580672-f109ba8cb9be?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1529108190281-9a4f620bc2d8?auto=format&fit=crop&w=900&q=80"
+    ],
+    "India": [
+      "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=900&q=80"
+    ],
+    "Turkey": [
+      "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1527838832700-5059252407fa?auto=format&fit=crop&w=900&q=80"
+    ],
+    "Egypt": [
+      "https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1539768942893-daf53e448371?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1568322445389-f64ac2515020?auto=format&fit=crop&w=900&q=80"
+    ],
+    "Kenya": [
+      "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1523805009345-7448845a9e53?auto=format&fit=crop&w=900&q=80"
+    ],
+    "Russia": [
+      "https://images.unsplash.com/photo-1513326738677-b964603b136d?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1520106212299-d99c443e4568?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1547448415-e9f5b28e570d?auto=format&fit=crop&w=900&q=80"
+    ],
+    "United Kingdom": [
+      "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1529655683826-aba9b3e77383?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1486299267070-83823f5448dd?auto=format&fit=crop&w=900&q=80"
+    ],
+    "Iceland": [
+      "https://images.unsplash.com/photo-1476610182048-b716b8518aae?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1504829857797-ddff29c27927?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1529963183134-61a90db47eaf?auto=format&fit=crop&w=900&q=80"
+    ],
+    "Brazil": [
+      "https://images.unsplash.com/photo-1483729558449-99ef09a8c325?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1516306580123-e6e52b1b7b5f?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1544989164-31dc3c645987?auto=format&fit=crop&w=900&q=80"
+    ],
+    "Mexico": [
+      "https://images.unsplash.com/photo-1518638150340-f706e86654de?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1568402102990-bc541580b59f?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1512813195386-6cf811ad3542?auto=format&fit=crop&w=900&q=80"
+    ],
+    "U.S.A.": [
+      "https://images.unsplash.com/photo-1485738422979-f5c462d49f74?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1501466044931-62695aada8e9?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1534430480872-3498386e7856?auto=format&fit=crop&w=900&q=80"
+    ]
+  };
+
+  const picWrap = document.getElementById("sc-pic");
+  const photoPool = COUNTRY_PHOTOS[activeStation.id] || [];
+  const picUrl = photoPool.length ? photoPool[qIdx % photoPool.length] : "";
+  const fbLabel = (q.label || q.w || activeStation.topic).replace(/</g, "&lt;");
+  const fbEmoji = q.emoji || activeStation.emblem || "&#127757;";
+  picWrap.innerHTML = `<img src="${picUrl}" alt="${fbLabel}"><span class="sc-pic-caption">${fbLabel}</span>`;
+  const imgEl = picWrap.querySelector("img");
+  imgEl.onload = () => imgEl.classList.add("loaded");
+  imgEl.onerror = () => {
+    picWrap.innerHTML = `
+      <div class="sc-pic-fallback">
+        <div class="fb-emoji">${fbEmoji}</div>
+        <div class="fb-label">${fbLabel}</div>
+        <div class="fb-path">${activeStation.unit} &bull; ${activeStation.id}</div>
+      </div>`;
+  };
+  document.getElementById("pic-stamp-badge").classList.toggle("show", !!(prev && prev.isRight));
+
+  document.getElementById("sc-q-en").textContent = q.q;
+  const jaEl = document.getElementById("sc-q-ja");
+  jaEl.textContent = q.ja;
+  jaEl.classList.toggle("hidden", !showJA);
+
+  const fb = document.getElementById("sc-feedback");
+  if (prev) {
+    fb.className = `sc-feedback show ${prev.isRight ? "ok" : "ng"}`;
+    fb.textContent = prev.isRight ? `Correct! (${q.c})` : `The answer is "${q.c}".`;
+  } else {
+    fb.className = "sc-feedback";
+    fb.textContent = "";
+  }
+
+  // Update 50/50 hint button & retry status
+  const hintBtn = document.getElementById("sc-hint-btn");
+  hintBtn.disabled = answered;
+  hintBtn.textContent = showJA ? "&#128161; 50/50 ヒント" : "&#128161; 50/50 Hint";
+  document.getElementById("sc-listen-btn").textContent = showJA ? "&#128266; 音声を聞く" : "&#128266; Listen";
+  document.getElementById("sc-chances").textContent = answered ? "" : (showJA ? "2回まで挑戦OK" : "2 chances");
+
+  document.getElementById("sc-back-btn").style.visibility = qIdx > 0 ? "visible" : "hidden";
+
+  const nextBtn = document.getElementById("sc-next-btn");
+  nextBtn.textContent = qIdx + 1 < activeStation.questions.length ? (showJA ? "次へ →" : "Next →") : (showJA ? "スタンプを押す！" : "Stamp Passport!");
+  nextBtn.classList.toggle("hidden", !answered);
+
+  // Render answer option buttons (preserving order if already answered)
+  const opts = prev ? prev.opts : shuffle(q.o);
+  const optBox = document.getElementById("sc-options");
+  optBox.innerHTML = "";
+  const keys = ["A", "B", "C", "D"];
+  opts.forEach((optText, i) => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.innerHTML = `<span class="opt-key">${keys[i] || i + 1}</span><span>${optText}</span>`;
+    if (prev) {
+      btn.disabled = true;
+      if (optText === q.c) btn.classList.add("correct");
+      else if (optText === prev.chosen && !prev.isRight) btn.classList.add("wrong");
+    } else {
+      btn.addEventListener("click", () => answerQ(btn, optText, q, opts));
+    }
+    optBox.appendChild(btn);
+  });
+}
+
+function useFiftyFifty() {
+  if (answered || qHintUsed || !activeStation) return;
+  sfxClick();
+  qHintUsed = true;
+  const q = activeStation.questions[qIdx];
+  const btns = Array.from(document.querySelectorAll("#sc-options .opt-btn:not(:disabled)"));
+  const wrongBtns = btns.filter(b => b.querySelector("span:last-child").textContent !== q.c);
+  shuffle(wrongBtns).slice(0, 2).forEach(b => {
+    b.disabled = true;
+    b.classList.add("eliminated");
+  });
+  document.getElementById("sc-hint-btn").disabled = true;
+}
+
+function answerQ(btn, chosen, q, opts) {
+  if (answered) return;
+  const isRight = chosen === q.c;
+  const fb = document.getElementById("sc-feedback");
+
+  // Gentle 2nd-chance retry on first wrong answer
+  if (!isRight && qWrongCount === 0) {
+    qWrongCount = 1;
+    btn.disabled = true;
+    btn.classList.add("wrong", "retry-shake");
+    sfxWrong();
+    fb.className = "sc-feedback show ng";
+    fb.textContent = showJA ? "おしい！ もう一回やってみよう！" : "Almost! Try again — one more chance!";
+    document.getElementById("sc-chances").textContent = showJA ? "あと1回" : "1 chance left";
+    return;
+  }
+
+  answered = true;
+  qAnsweredMap[qIdx] = { chosen, isRight, opts };
+  document.getElementById("sc-hint-btn").disabled = true;
+  document.getElementById("sc-chances").textContent = "";
+
+  document.querySelectorAll("#sc-options .opt-btn").forEach(b => {
+    b.disabled = true;
+    if (b.querySelector("span:last-child").textContent === q.c) b.classList.add("correct");
+  });
+
+  if (isRight) {
+    stationScore++;
+    totalScore += qWrongCount === 0 ? 10 : 5;
+    saveState();
+    sfxCorrect();
+    document.getElementById("pic-stamp-badge").classList.add("show");
+    const r = btn.getBoundingClientRect();
+    burstConfetti(r.left + r.width / 2, r.top + r.height / 2, 24);
+    fb.className = "sc-feedback show ok";
+    fb.textContent = showJA ? `正解！ (${q.c})` : `Correct! (${q.c})`;
+  } else {
+    btn.classList.add("wrong");
+    sfxWrong();
+    fb.className = "sc-feedback show ng";
+    fb.textContent = showJA ? `正解は「${q.c}」です。` : `The answer is "${q.c}".`;
+  }
+
+  const nextBtn = document.getElementById("sc-next-btn");
+  nextBtn.textContent = qIdx + 1 < activeStation.questions.length ? (showJA ? "次へ →" : "Next →") : (showJA ? "スタンプを押す！" : "Stamp Passport!");
+  nextBtn.classList.remove("hidden");
+}
+
+function prevStationQ() {
+  if (qIdx > 0) { sfxClick(); qIdx--; renderStationQ(); }
+}
+function nextStationQ() {
+  sfxClick();
+  if (qIdx + 1 < activeStation.questions.length) { qIdx++; renderStationQ(); }
+  else finishStation();
+}
+
+function finishStation() {
+  const s = activeStation;
+  const total = s.questions.length;
+  cleared[s.id] = { score: stationScore, total };
+  saveState();
+
+  document.getElementById("station-overlay").classList.add("hidden");
+  document.getElementById("slam-unit").textContent = s.unit.toUpperCase();
+  document.getElementById("slam-country").textContent = s.id.toUpperCase();
+  document.getElementById("slam-score").textContent = `${stationScore} / ${total} CLEARED`;
+
+  document.getElementById("stamp-slam-overlay").classList.add("show");
+  sfxStampSlam();
+  burstConfetti(window.innerWidth / 2, window.innerHeight / 2, 54);
+  renderMap();
+  renderPassportBooklet();
+}
+
+function dismissStampSlam() {
+  document.getElementById("stamp-slam-overlay").classList.remove("show");
+  if (Object.keys(cleared).length === STATIONS.length) {
+    document.getElementById("complete-score").textContent = `Final Score: ${totalScore} pts`;
+    document.getElementById("complete-overlay").classList.add("show");
+    burstConfetti(window.innerWidth / 2, window.innerHeight / 2, 90);
+  }
+}
+
+// ====== PASSPORT BOOKLET DRAWER ======
+function togglePassportDrawer() {
+  sfxClick();
+  renderPassportBooklet();
+  document.getElementById("passport-drawer").classList.toggle("show");
+}
+function renderPassportBooklet() {
+  const grid = document.getElementById("stamp-grid");
+  grid.innerHTML = "";
+  STATIONS.forEach(s => {
+    const info = cleared[s.id];
+    const slot = document.createElement("div");
+    slot.className = "stamp-slot" + (info ? ` inked ${s.stampStyle}` : "");
+    slot.onclick = () => openStation(s.id);
+    if (info) {
+      slot.innerHTML = `
+        <div class="ink-txt" style="font-size:1.35rem;">${s.emblem}</div>
+        <div class="ink-txt" style="font-size:0.72rem;letter-spacing:1px;">${s.unit.toUpperCase()}</div>
+        <div class="ink-txt" style="font-size:0.98rem;">${s.id}</div>
+        <div class="ink-txt ink-badge">CLEARED ${info.score}/${info.total}</div>
+      `;
+    } else {
+      slot.innerHTML = `
+        <div class="slot-num">${s.unit}</div>
+        <div class="slot-name">${s.id}</div>
+        <div class="slot-empty">Tap to visit</div>
+      `;
+    }
+    grid.appendChild(slot);
+  });
+}
+
+// ====== DOCK CONTROLS ======
+function toggleLang() {
+  sfxClick();
+  showJA = !showJA;
+  document.getElementById("dock-lang").classList.toggle("active", showJA);
+  document.querySelectorAll("[data-en][data-ja]").forEach(el => {
+    el.textContent = showJA ? el.getAttribute("data-ja") : el.getAttribute("data-en");
+  });
+  const jaEl = document.getElementById("sc-q-ja");
+  if (jaEl && !document.getElementById("station-overlay").classList.contains("hidden")) {
+    jaEl.classList.toggle("hidden", !showJA);
+  }
+}
+function changeScale(delta) {
+  sfxClick();
+  scale = Math.max(0.75, Math.min(1.45, Math.round((scale + delta) * 10) / 10));
+  document.documentElement.style.setProperty("--ui-scale", scale);
+  document.getElementById("zoom-readout").textContent = `${Math.round(scale * 100)}%`;
+}
+function toggleMute() {
+  isMuted = !isMuted;
+  document.getElementById("dock-mute").textContent = isMuted ? "Sound: OFF" : "Sound: ON";
+}
+function resetAll() {
+  sfxClick();
+  cleared = {};
+  totalScore = 0;
+  saveState();
+  document.getElementById("complete-overlay").classList.remove("show");
+  document.getElementById("passport-drawer").classList.remove("show");
+  document.getElementById("station-overlay").classList.add("hidden");
+  renderMap();
+  renderPassportBooklet();
+}
+function toggleFullscreen() {
+  try {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  } catch (e) {}
+}
+
+updateHud();
+renderMap();
+renderPassportBooklet();
+</script>
+</body>
+</html>
