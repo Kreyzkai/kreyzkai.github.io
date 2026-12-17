@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PPTs and DOCs — COMETS</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: url('https://i.imgur.com/UB5InWR.gif') center/cover fixed;
+        background-color: #f4f6fa;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        min-height: 100vh;
+        color: #333;
+        padding: 40px 0;
+        box-sizing: border-box;
+    }
+
+    .container {
+        background: rgba(255,255,255,0.5);
+        padding: 35px 40px 40px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        max-width: 960px;
+        width: 85%;
+    }
+
+    h1 { text-align: center; font-size: 1.9rem; font-weight: 700; margin: 0 0 8px; color: #003366; }
+    .subtitle { text-align: center; font-size: 0.85rem; color: #555; margin: 0 0 30px; font-style: italic; }
+
+    .topbar { display: flex; justify-content: flex-start; margin-bottom: 8px; }
+    .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.82rem;
+        font-weight: bold;
+        color: #003366;
+        text-decoration: none;
+        background: #ffffff;
+        border: 1px solid #dbe6f3;
+        padding: 8px 14px;
+        border-radius: 20px;
+        transition: 0.2s;
+    }
+    .back:hover { background: #e8f0f8; }
+
+    /* ---------- program tiles ---------- */
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    a.tile { text-decoration: none; display: block; transition: transform 0.2s; }
+    a.tile:hover { transform: scale(1.04); }
+
+    .card {
+        background: #ffffff;
+        padding: 26px 20px;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        transition: all 0.2s;
+        color: #333;
+        height: 100%;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #eee;
+        text-align: center;
+    }
+    a.tile:hover .card { box-shadow: 0 8px 25px rgba(0,0,0,0.15); background: #f8f9fa; }
+
+    .number {
+        font-size: 0.9rem;
+        font-weight: bold;
+        color: #003366;
+        margin-bottom: 14px;
+        background: #e8f0f8;
+        padding: 8px 16px;
+        border-radius: 20px;
+    }
+
+    .title { font-size: 1.1rem; font-weight: 600; line-height: 1.4; }
+    .meta { font-size: 0.75rem; color: #667; margin-top: 8px; line-height: 1.5; }
+
+    /* ---------- lesson list ---------- */
+    .folder-btn {
+        display: block;
+        text-align: center;
+        background: linear-gradient(135deg, #003366, #0066cc);
+        color: #fff;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: bold;
+        padding: 13px 18px;
+        border-radius: 10px;
+        margin: 0 0 22px;
+        box-shadow: 0 3px 10px rgba(0,51,102,0.25);
+        transition: 0.2s;
+    }
+    .folder-btn:hover { filter: brightness(1.1); }
+
+    .row {
+        background: #ffffff;
+        border: 1px solid #eee;
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .row-main { display: flex; align-items: center; gap: 14px; flex: 1 1 260px; min-width: 0; }
+    .row .num {
+        flex: 0 0 auto;
+        font-size: 0.8rem;
+        font-weight: bold;
+        color: #003366;
+        background: #e8f0f8;
+        padding: 7px 11px;
+        border-radius: 8px;
+    }
+    .row-title { font-size: 0.95rem; font-weight: 600; line-height: 1.35; }
+    .row-sub { font-size: 0.72rem; color: #778; margin-top: 3px; }
+
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.78rem;
+        font-weight: bold;
+        text-decoration: none;
+        padding: 9px 14px;
+        border-radius: 8px;
+        background: #003366;
+        color: #fff;
+        border: 1px solid #003366;
+        transition: 0.2s;
+        white-space: nowrap;
+    }
+    .btn:hover { background: #00509e; border-color: #00509e; }
+    .btn.ghost { background: #fff; color: #003366; border-color: #cfdcec; }
+    .btn.ghost:hover { background: #e8f0f8; }
+
+    .note {
+        font-size: 0.75rem;
+        color: #556;
+        background: rgba(255,255,255,0.75);
+        border-left: 3px solid #003366;
+        padding: 12px 14px;
+        border-radius: 8px;
+        margin-top: 26px;
+        line-height: 1.6;
+    }
+
+    #watermark {
+        position: fixed;
+        left: 15px;
+        bottom: 15px;
+        font-size: 12px;
+        opacity: 0.3;
+        pointer-events: none;
+        color: #333;
+    }
+
+    @media (max-width: 600px) {
+        body { padding: 18px 0; }
+        .container { padding: 22px 15px 28px; width: 92%; }
+        h1 { font-size: 1.5rem; }
+        .grid { grid-template-columns: 1fr; }
+        .row { align-items: flex-start; }
+        .row-actions { width: 100%; }
+        .btn { flex: 1 1 auto; justify-content: center; }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="view"></div>
+</div>
+
+<div id="watermark">CMarasigan</div>
+
+<script>
+/* =====================================================================
+   ONE PLACE TO EDIT.
+   To add a file later: copy a line inside an "items" list and change the
+   lesson number, title, and the Google Drive file ID.
+   The Drive ID is the long code in a share link:  .../file/d/<<< ID >>>/view
+   ===================================================================== */
+
+const DRIVE = 'https://drive.google.com/';
+const download = id => DRIVE + 'uc?export=download&id=' + id;
+const preview  = id => DRIVE + 'file/d/' + id + '/view';
+const folder   = id => DRIVE + 'drive/folders/' + id;
+
+const PROGRAMS = [
+    {
+        id: 'comet-i',
+        num: '01',
+        name: 'COMET I',
+        blurb: 'All 10 lessons &middot; slides',
+        folderId: '1OThUoXkqsA3Pf_rHsOsuN3Uq7nAQrTtg',
+        folderLabel: 'Open the COMET I folder in Google Drive',
+        items: [
+            { n:'01', title:'From the Window of the Shinkansen',              ppt:['1yrrf_Km8z7YklkURCAqHk9aUm_xvq4v_', 20030701] },
+            { n:'02', title:'Miniature Art: The World of Tanaka Tatsuya',     ppt:['1f-hpD-kNLMhYOEJBYh6MCFEAZb4YLnlu', 15923061] },
+            { n:'03', title:'Onigiri Goes Overseas',                         ppt:['1CF91W4zv_3y0-ZAgOM9EJB2-oWeyyT0F', 36182420] },
+            { n:'04', title:'Pictograms',                                    ppt:['1uks3GLFhECbdPEP--9lv0tWwGxJ-RJ7f', 12410246] },
+            { n:'05', title:'Morita Yuko: Hospital Facility Dog Handler',      ppt:['1kbQ6krAZupdJ147LKbVJ5E0gkn18-zl0', 15884897] },
+            { n:'06', title:'Convenience Stores: Keys to Their Success',       ppt:['1ci9oxfDxlLERdRnDCYj06jLvv_mnz4-r', 42575077] },
+            { n:'07', title:'High School Beekeepers',                         ppt:['13Ivtl_GXNMYPieF99hbA_50xd41uaghB', 45697459] },
+            { n:'08', title:'Smart Farming',                                  ppt:['1P0Hi00s0np7RJ5gdfxR4yhT4Tr22NTmu', 35718524] },
+            { n:'09', title:'Fashion Waste',                                  ppt:['1shNZPQW8GMAH0GsFd7x3i5PXBAMxymWn', 26037121] },
+            { n:'10', title:'William and His Windmill',                       ppt:['1Tj8_795gfKZX54_JSoBQ2154RkB1oM-L', 25970460] }
+        ]
+    },
+    {
+        id: 'comet-ii',
+        num: '02',
+        name: 'COMET II',
+        blurb: 'Lessons 9&ndash;10 so far &middot; slides',
+        folderId: '1XcyC_c7vm4pT7cd0QrSqwuTxxolKCosV',
+        folderLabel: 'Open the COMET II folder in Google Drive',
+        items: [
+            { n:'09', title:'The Father of Braille Blocks', ppt:['1-mRGDtXKlYHMjn1NCGhs-P6ISZ08soic', 29303500] },
+            { n:'10', title:'Do We Need That?',             ppt:['1mLSf3Yb5FXLY7PdVAR3QpKmk0cCqdjvU', 44992183] }
+        ]
+    },
+    {
+        id: 'watching-worlds',
+        num: '03',
+        name: 'Watching Worlds',
+        blurb: 'All 13 readings &middot; slides + handouts',
+        folderId: '1SKgm8URP3JGZi-xAgC5llnfdpAUiAYjf',
+        folderLabel: 'Open the Watching Worlds folder in Google Drive',
+        items: [
+            { n:'01', title:'Food Culture in China',
+              ppt:['1qJO4ln8xDxAcX77fzmBHNXIG1kIHJUeE', 21989966], doc:['11qXxFbWyA8uVqqw0H2vC2knu73E1wa3C', 775408] },
+            { n:'02', title:'Multiethnic Singapore',
+              ppt:['1Kd9VpAzDJ9Q2PF5RpzeFajCPwEZupQoJ', 20223262], doc:['1GV0Z2VPN5jh_2kE99P276NVFE4_YiTOH', 2165072] },
+            { n:'03', title:'Unique Australian English',
+              ppt:['12sDzl5PtFwO4NWOSPj0_vBN77BSbeNAd', 6750957], doc:['1cRQiHd56wzKa2v1R8JNo6Wxvun477COq', 321766] },
+            { n:'04', title:'The Ganges',
+              ppt:['1BN2877I4nL4n1fbeTa4Ad3HF3_7cP_Nx', 20628854], doc:['1-WWpvGPuDm92qLlcSUWPafC58gFHj3_c', 767821] },
+            { n:'05', title:'Turkish Cuisine',
+              ppt:['1jr5MDkv8BrSqZYfGOJoGLqT3zf_0LuIs', 19900219], doc:['1MtHZAW_owTxhamY7kdpn4qG_q1Q0UNIz', 452810] },
+            { n:'06', title:'Ramadan',
+              ppt:['1Q7As024QtoC4g2onhkAtYNoBbeCRFntC', 18043451], doc:['1gfAdzLi8jWsOOGyMin9BAX-XNCRfB3Wb', 447346] },
+            { n:'07', title:'Kenya: Leading Mobile Money Country',
+              ppt:['16vw1bVnCvTaaONRg0q9pY1sr42UehlQy', 18120601], doc:['1l_PcWTV7gFTOt5synqJIgRoYWksQJ3x8', 493576] },
+            { n:'08', title:'Onion Domes of Russian Churches',
+              ppt:['1Y9DjrN9oioasjQJzaBH_iBaZUCxvMKks', 18655972], doc:['1PUoytT3P14poMylLPEtCPXPtn9VoO_0W', 672457] },
+            { n:'09', title:'British Boarding Schools',
+              ppt:['1MgVkx8dqqkZUec4KnR9gq0bSCB2zINr6', 17273469], doc:['1y2Xp71FNZxNevEzeW075C_iZB3Z-9x3W', 3323666] },
+            { n:'10', title:'Land of Fire and Ice',
+              ppt:['1C54uTRbeDFn-w_NH_pjj0UrEzi1Vyi2y', 18918376], doc:['1pCSRbr-O9gvt8cu19BJg3wADf9GXhHOj', 1918302] },
+            { n:'11', title:'Japanese Immigration to Brazil',
+              ppt:['1H6GmcuErC1fy9gVc0G07HeFBJZUmSMtK', 18398336], doc:['1gGymaaE1LhprqudJUZTASf-RRtSJ2pWx', 2494812] },
+            { n:'12', title:'The Day of the Dead',
+              ppt:['1iO-Ekl_VzsgfipBJVhAbNrktC-BKVNII', 18734359], doc:['1LhIFZJuVY4PV2PMEXWhyeZ_UQrskoNw9', 1819273] },
+            { n:'13', title:'The USA and Its States',
+              ppt:['1pvK6os5ZQ_wymqvms5XJ9uRIhBFY_ESJ', 15196144], doc:['1jZBdCF2qJ2Q_AxHKxtuHfbzn-1cG-dJo', 1500347] }
+        ]
+    },
+    {
+        id: 'lets-write',
+        num: '04',
+        name: "Let's Write &amp; Learn",
+        blurb: '14 modules &middot; slides + worksheets',
+        external: 'Best Ver So Far of lets Write and Learn.html',
+        externalNote: 'The slides and worksheets for this program have their own download buttons inside the program itself.'
+    }
+];
+
+/* ------------------------------------------------------------------ */
+
+function fmtSize(bytes) {
+    if (!bytes) return '';
+    const mb = bytes / 1048576;
+    if (mb >= 1) return mb.toFixed(mb >= 10 ? 0 : 1) + ' MB';
+    return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+}
+
+function fileBtn(file, kind) {
+    if (!file) return '';
+    const [id, size] = file;
+    const label = (kind === 'doc' ? 'DOC' : 'PPT') + (size ? ' &middot; ' + fmtSize(size) : '');
+    return '<a class="btn" href="' + download(id) + '" download>' +
+               '&#11015; ' + label +
+           '</a>' +
+           '<a class="btn ghost" href="' + preview(id) + '" target="_blank" rel="noopener">View</a>';
+}
+
+function renderHome() {
+    let html = '<h1>PPTs and DOCs</h1>' +
+               '<p class="subtitle">Download the slides and handouts for each program.</p>' +
+               '<div class="grid">';
+
+    PROGRAMS.forEach(function (p) {
+        const href = p.external ? p.external : '#/' + p.id;
+        html += '<a class="tile" href="' + href + '">' +
+                    '<div class="card">' +
+                        '<div class="number">' + p.num + '</div>' +
+                        '<div class="title">' + p.name + '</div>' +
+                        '<div class="meta">' + p.blurb + '</div>' +
+                    '</div>' +
+                '</a>';
+    });
+
+    html += '</div>' +
+            '<p class="note">Files open from Google Drive. Click <b>PPT</b> or <b>DOC</b> to download, ' +
+            'or <b>View</b> to look at it first. If a link asks you to request access, the file still needs ' +
+            'to be shared as &ldquo;Anyone with the link&rdquo;.</p>';
+
+    document.getElementById('view').innerHTML = html;
+}
+
+function renderProgram(p) {
+    let html = '<div class="topbar"><a class="back" href="#/">&larr; All programs</a></div>' +
+               '<h1>' + p.name + '</h1>' +
+               '<p class="subtitle">' + p.blurb + '</p>';
+
+    if (p.folderId) {
+        html += '<a class="folder-btn" href="' + folder(p.folderId) + '" target="_blank" rel="noopener">' +
+                    p.folderLabel + '</a>';
+    }
+    if (p.externalNote) {
+        html += '<p class="note" style="margin:0 0 20px">' + p.externalNote +
+                ' <a href="' + p.external + '" style="color:#003366;font-weight:bold">Open it &rarr;</a></p>';
+    }
+
+    p.items.forEach(function (it) {
+        const kinds = [];
+        if (it.ppt) kinds.push('PowerPoint');
+        if (it.doc) kinds.push('Word document');
+
+        html += '<div class="row">' +
+                    '<div class="row-main">' +
+                        '<span class="num">' + it.n + '</span>' +
+                        '<div>' +
+                            '<div class="row-title">' + it.title + '</div>' +
+                            '<div class="row-sub">' + kinds.join(' + ') + '</div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="row-actions">' +
+                        fileBtn(it.ppt, 'ppt') +
+                        fileBtn(it.doc, 'doc') +
+                    '</div>' +
+                '</div>';
+    });
+
+    document.getElementById('view').innerHTML = html;
+}
+
+function render() {
+    const hash = (location.hash || '').replace(/^#\/?/, '');
+    const program = PROGRAMS.filter(function (p) { return p.id === hash; })[0];
+    if (program && !program.external) renderProgram(program);
+    else renderHome();
+    window.scrollTo(0, 0);
+}
+
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
