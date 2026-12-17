@@ -235,12 +235,13 @@ const PROGRAMS = [
         id: 'comet-ii',
         num: '02',
         name: 'COMET II',
-        blurb: 'Lessons 9&ndash;10 so far &middot; slides',
+        blurb: 'Lessons 9&ndash;11 so far &middot; latest builds',
         folderId: '1XcyC_c7vm4pT7cd0QrSqwuTxxolKCosV',
         folderLabel: 'Open the COMET II folder in Google Drive',
         items: [
-            { n:'09', title:'The Father of Braille Blocks', ppt:['1-mRGDtXKlYHMjn1NCGhs-P6ISZ08soic', 29303500] },
-            { n:'10', title:'Do We Need That?',             ppt:['1mLSf3Yb5FXLY7PdVAR3QpKmk0cCqdjvU', 44992183] }
+            { n:'09', title:'The Father of Braille Blocks', ppt:['16XuXrwwXVkZCwUso4v0L8JxB1Yln9Y5a', 29303500], note:'October deck' },
+            { n:'10', title:'Do We Need That?',             ppt:['1L3L8nnima8qz-RSLijy4QouuZZsWij4c', 46341868], note:'v52 &middot; Say It benchmark' },
+            { n:'11', title:'Lesson 11',                    ppt:['1_PtAYrWRvrlSOOezKHh5e15nn18psiNh', 21262126], note:'v56 &middot; layout order review' }
         ]
     },
     {
@@ -368,7 +369,7 @@ function renderProgram(p) {
                         '<span class="num">' + it.n + '</span>' +
                         '<div>' +
                             '<div class="row-title">' + it.title + '</div>' +
-                            '<div class="row-sub">' + kinds.join(' + ') + '</div>' +
+                            '<div class="row-sub">' + kinds.join(' + ') + (it.note ? ' &middot; ' + it.note : '') + '</div>' +
                         '</div>' +
                     '</div>' +
                     '<div class="row-actions">' +
