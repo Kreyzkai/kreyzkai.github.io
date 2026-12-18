@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>COMET I — pick which PowerPoint set to publish</title>
+<style>
+  body { margin:0; font-family: Arial, sans-serif; background:#f4f6fa; color:#223; padding:32px 16px; }
+  .wrap { max-width: 1000px; margin:0 auto; background:#fff; border-radius:14px; padding:28px 30px 34px; box-shadow:0 4px 20px rgba(0,0,0,.08); }
+  h1 { font-size:1.5rem; color:#003366; margin:0 0 6px; }
+  .lead { font-size:.9rem; line-height:1.65; color:#445; margin:0 0 18px; }
+  .rec { background:#eef5ff; border-left:4px solid #003366; border-radius:8px; padding:14px 16px; font-size:.86rem; line-height:1.65; margin:0 0 24px; }
+  table { width:100%; border-collapse:collapse; font-size:.82rem; }
+  th { text-align:left; font-size:.74rem; text-transform:uppercase; letter-spacing:.04em; color:#667; padding:0 8px 8px; border-bottom:2px solid #e3ebf5; }
+  td { padding:12px 8px; border-bottom:1px solid #eef2f7; vertical-align:top; }
+  td.lesson { font-weight:bold; color:#003366; white-space:nowrap; }
+  .cell-title { font-weight:600; margin-bottom:6px; }
+  .btn { display:inline-block; text-decoration:none; font-size:.75rem; font-weight:bold; color:#fff; background:#003366; padding:6px 11px; border-radius:6px; }
+  .btn:hover { background:#00509e; }
+  .size { display:block; font-size:.72rem; color:#778; margin-top:4px; }
+  .tag { display:inline-block; font-size:.68rem; font-weight:bold; padding:2px 7px; border-radius:10px; background:#e8f0f8; color:#003366; margin-left:6px; }
+  .note { font-size:.78rem; color:#556; line-height:1.6; margin-top:22px; }
+  @media (max-width:720px){ .wrap{padding:20px 14px} table,thead,tbody,th,td,tr{display:block} th{display:none} tr{border:1px solid #e6ecf4; border-radius:10px; margin-bottom:12px; padding:10px} td{border:0; padding:6px 4px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>COMET I — which PowerPoint set should the page link to?</h1>
+  <p class="lead">There are three complete sets of the same ten lessons in your Drive. Click any one to open it and compare. They are all 10 lessons; the difference is which save you want teachers to get.</p>
+
+  <p class="rec"><b>What I can see from the file details:</b> all three sets are the same ten decks. The
+  <b>PRO_PRES</b> set is the one with a written delivery index, and the plain <b>COMET_I_LESSON_01–10</b> files were
+  saved about two hours later with almost identical sizes — so they are very likely the PRO_PRES set re-saved.
+  The <b>Classroom</b> set is the older one, saved the day before. My suggestion is either PRO_PRES or the newest
+  set; the difference between those two is likely tiny. The older <b>Classroom</b> set is the one that differs
+  most, so it is the one worth a look if you remember making changes on Dec 14.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:58px">Lesson</th>
+        <th>Newest &mdash; <span style="text-transform:none">COMET_I_LESSON_0x.pptx</span></th>
+        <th>PRO_PRES delivery set</th>
+        <th>Classroom v10 (Dec 14)</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <p class="note">Sizes are shown because a real content change almost always changes the file size. Lessons 7 and 8
+  are the same size in all three sets &mdash; the delivery index itself says Lessons 7&ndash;8 were carried over unchanged.
+  Tell me which column you want and I'll point the COMETS page at it; it is a one-line change per lesson.</p>
+</div>
+
+<script>
+const V = (id, mb) => ({ id: id, mb: mb });
+const view = id => 'https://drive.google.com/file/d/' + id + '/view';
+
+const LESSONS = [
+  { n:'01', title:'From the Window of the Shinkansen',
+    newest: V('1yrrf_Km8z7YklkURCAqHk9aUm_xvq4v_', '19.1'),
+    propres: V('16u9vKDmtvDBu7se6NrCFbXPHXVRijV99', '18.9'),
+    classrm: V('1Ow695atejQYFqxaKz1tJWy0vQahvYwwY', '18.9') },
+  { n:'02', title:'Miniature Art: The World of Tanaka Tatsuya',
+    newest: V('1f-hpD-kNLMhYOEJBYh6MCFEAZb4YLnlu', '15.2'),
+    propres: V('1AgkbyUL5TwPA-VCRI4c_F8PniQhf5KCJ', '15.1'),
+    classrm: V('1uP2PUTiLsgUTXAmEFGjivhaYHnyVXSRT', '15.1') },
+  { n:'03', title:'Onigiri Goes Overseas',
+    newest: V('1CF91W4zv_3y0-ZAgOM9EJB2-oWeyyT0F', '34.5'),
+    propres: V('1b00d9aAHVrICH7SRzoH37fy_X8EM3VmC', '33.2'),
+    classrm: V('1fRkgmDQYdWqcY6Bs2cwgFdNOzm5tHvA3', '33.2') },
+  { n:'04', title:'Pictograms',
+    newest: V('1uks3GLFhECbdPEP--9lv0tWwGxJ-RJ7f', '11.8'),
+    propres: V('1dM3CpTydan5FDbDZGXx0HTj0k4X5nfgE', '11.8'),
+    classrm: V('1tggcI7BwTi5kFDz_U_lSp3Nh3SnpHAmw', '11.8') },
+  { n:'05', title:'Morita Yuko: Hospital Facility Dog Handler',
+    newest: V('1kbQ6krAZupdJ147LKbVJ5E0gkn18-zl0', '15.1'),
+    propres: V('1ZybfF65ssTW1Qs6dLD9uoacBioGrW-Es', '15.1'),
+    classrm: V('1GOp5hDw2v3ML3sgiOnQ1QdAj7tT2cEtC', '15.1') },
+  { n:'06', title:'Convenience Stores: Keys to Their Success',
+    newest: V('1ci9oxfDxlLERdRnDCYj06jLvv_mnz4-r', '40.6'),
+    propres: V('1GDonedBq2Kkf2_zoYUOF7uNAmpyT3E2T', '40.6'),
+    classrm: V('1hLa71a3dGpTcZezUAHzLCnVDYMSX8jTy', '40.6') },
+  { n:'07', title:'High School Beekeepers',
+    newest: V('13Ivtl_GXNMYPieF99hbA_50xd41uaghB', '43.6'),
+    propres: V('1j2K3zcvPsUIGeYXMp9ZMUG8saqCeJb-X', '43.5'),
+    classrm: V('1JwKQiAvVI3NQb6MwdbjV4HmqNIsUPg6r', '43.5') },
+  { n:'08', title:'Smart Farming',
+    newest: V('1P0Hi00s0np7RJ5gdfxR4yhT4Tr22NTmu', '34.1'),
+    propres: V('1TcSzniaGprPomVfP3YQJOXW8tHOigBI-', '34.1'),
+    classrm: V('1KxbbKq2FgPpPv2sMtwz6SfPP47vNJZBB', '34.1') },
+  { n:'09', title:'Fashion Waste',
+    newest: V('1shNZPQW8GMAH0GsFd7x3i5PXBAMxymWn', '24.8'),
+    propres: V('1QWeNlrIlX6k-a0sssIcfp6X6FjOYpob8', '24.1'),
+    classrm: V('1U--NaqD1J_ke-iiLNxBlIcACFa77t8Fk', '24.1') },
+  { n:'10', title:'William and His Windmill',
+    newest: V('1Tj8_795gfKZX54_JSoBQ2154RkB1oM-L', '24.8'),
+    propres: V('1_1CUezWGSuzGwTkhnELC2WZR-OvOwjAa', '24.0'),
+    classrm: V('13Y0NzhEtSXqUZvw3sZdj2-QIU78_toRz', '24.0') }
+];
+
+function cell(v, label) {
+  return '<div class="cell-title">' + label + '</div>' +
+         '<a class="btn" href="' + view(v.id) + '" target="_blank" rel="noopener">Open</a>' +
+         '<span class="size">' + v.mb + ' MB</span>';
+}
+
+document.getElementById('rows').innerHTML = LESSONS.map(function (L) {
+  return '<tr>' +
+           '<td class="lesson">' + L.n + '<br><span style="font-weight:400;color:#667;font-size:.74rem">' + L.title + '</span></td>' +
+           '<td>' + cell(L.newest, 'Newest') + '</td>' +
+           '<td>' + cell(L.propres, 'PRO_PRES') + '</td>' +
+           '<td>' + cell(L.classrm, 'Classroom') + '</td>' +
+         '</tr>';
+}).join('');
+</script>
+</body>
+</html>
